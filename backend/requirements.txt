@@ -1,0 +1,13 @@
+fastapi
+uvicorn
+google-generativeai
+chromadb
+PyPDF2
+python-docx
+pydantic
+pydantic-settings
+python-multipart
+pandas
+numpy
+python-dotenv
+gTTS

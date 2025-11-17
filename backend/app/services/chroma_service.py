@@ -21,6 +21,14 @@ class ChromaService:
         )
         return doc_id
     
+    async def add_document_with_id(self, doc_id: str, text: str, metadata: Dict[str, Any]) -> str:
+        self.collection.add(
+            documents=[text],
+            metadatas=[metadata],
+            ids=[doc_id]
+        )
+        return doc_id
+    
     async def search_documents(self, query: str, n_results: int = 5) -> List[Dict]:
         results = self.collection.query(
             query_texts=[query],

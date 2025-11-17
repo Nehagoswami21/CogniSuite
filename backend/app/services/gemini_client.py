@@ -18,40 +18,54 @@ class GeminiClient:
     
     async def analyze_code(self, code: str, language: Optional[str] = None) -> dict:
         prompt = f"""
-        Analyze this {language or 'code'} and provide:
-        1. Improvement suggestions (max 5)
-        2. Quality score (0-10)
-        3. Complexity analysis (brief)
-        4. Security concerns (if any)
+        Analyze this {language or 'code'} and return ONLY this JSON format:
         
-        Code:
+        {{
+            "improvements": ["suggestion 1", "suggestion 2", "suggestion 3", "suggestion 4", "suggestion 5"],
+            "quality_score": 8.5,
+            "complexity_analysis": "Brief complexity assessment",
+            "security_concerns": ["concern 1", "concern 2"] or ["No major security issues found"]
+        }}
+        
+        Code to analyze:
+        ```{language or 'text'}
         {code}
+        ```
         
-        Return as JSON format.
+        Provide specific, actionable feedback. Return ONLY the JSON.
         """
         response = await self.generate_text(prompt)
         return {"analysis": response}
     
     async def generate_data_schema(self, description: str, count: int) -> dict:
         prompt = f"""
-        Generate {count} records of structured JSON data based on: {description}
+        Generate exactly {count} records of structured JSON data based on: {description}
         
-        Return as valid JSON with consistent schema.
+        Requirements:
+        1. Return ONLY a valid JSON array
+        2. Each record should have consistent fields
+        3. Use realistic sample data
+        4. No explanations, just the JSON array
+        
+        Example format: [{"field1": "value1", "field2": "value2"}, ...]
         """
         response = await self.generate_text(prompt)
         return {"data": response}
     
     async def summarize_document(self, text: str) -> dict:
         prompt = f"""
-        Analyze this document and provide:
-        1. Summary (2-3 sentences)
-        2. Key points (3-5 bullet points)
-        3. Main topics
+        Analyze this document and provide a JSON response with:
         
-        Document:
-        {text[:4000]}...
+        {{
+            "summary": "2-3 sentence summary of the document",
+            "key_points": ["point 1", "point 2", "point 3", "point 4", "point 5"],
+            "main_topics": ["topic 1", "topic 2", "topic 3"]
+        }}
         
-        Return as JSON format.
+        Document content:
+        {text[:4000]}{'...' if len(text) > 4000 else ''}
+        
+        Return ONLY the JSON, no explanations.
         """
         response = await self.generate_text(prompt)
         return {"summary": response}

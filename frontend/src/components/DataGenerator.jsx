@@ -15,8 +15,7 @@ import {
   CornerDownLeft,
 } from 'lucide-react';
 import HoloCore3D from './HoloCore3D';
-
-const API_URL = import.meta.env.VITE_API_URL || 'https://cognisuite.onrender.com';
+import { getApiUrl } from '../utils/api';
 
 const PRESETS = [
   { label: 'E-commerce Users', prompt: 'E-commerce customer profiles with id, full_name, email, country, total_orders, and lifetime_value_usd' },
@@ -81,7 +80,7 @@ const DataGenerator = ({ theme = 'dark' }) => {
     setLoading(true);
     setError('');
     try {
-      const response = await axios.post(`${API_URL}/api/generate-data`, {
+      const response = await axios.post(`${getApiUrl()}/api/generate-data`, {
         description: buildPrompt(),
         record_count: recordCount,
       });

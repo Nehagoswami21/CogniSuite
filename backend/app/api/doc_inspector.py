@@ -67,28 +67,33 @@ async def inspect_document(request: DocumentInspectionRequest):
         analysis = await gemini_client.summarize_document(text_content)
         
         # Parse analysis
-        analysis_text = analysis.get("summary", "")
-        
-        # Extract summary and key points
+        analysis_text = (analysis.get("summary") or "").strip()
+        if analysis_text.startswith("Error generating text:"):
+            raise HTTPException(status_code=502, detail=analysis_text)
+
         summary = "Document analysis completed"
-        key_points = ["Key point 1", "Key point 2", "Key point 3"]
-        
+        key_points = []
+
+        json_text = analysis_text
+        if "```" in json_text:
+            start = json_text.find("```")
+            newline = json_text.find("\n", start)
+            s = (newline + 1) if newline != -1 else (start + 3)
+            e = json_text.find("```", s)
+            if e != -1:
+                json_text = json_text[s:e].strip()
+        if not json_text.startswith("{") and "{" in json_text and "}" in json_text:
+            json_text = json_text[json_text.find("{"):json_text.rfind("}") + 1]
+
         try:
-            if "```json" in analysis_text:
-                json_start = analysis_text.find("```json") + 7
-                json_end = analysis_text.find("```", json_start)
-                json_text = analysis_text[json_start:json_end].strip()
-                parsed = json.loads(json_text)
-                summary = parsed.get("summary", summary)
-                key_points = parsed.get("key_points", key_points)
-            else:
-                # Simple text parsing
-                lines = analysis_text.split('\n')
-                if lines:
-                    summary = lines[0][:200] + "..." if len(lines[0]) > 200 else lines[0]
-                    key_points = [line.strip() for line in lines[1:6] if line.strip()]
-        except:
-            pass
+            parsed = json.loads(json_text)
+            summary = parsed.get("summary", summary)
+            key_points = parsed.get("key_points", key_points)
+        except Exception:
+            lines = analysis_text.split('\n')
+            if lines:
+                summary = lines[0][:200] + "..." if len(lines[0]) > 200 else lines[0]
+                key_points = [line.strip() for line in lines[1:6] if line.strip()]
         
         return DocumentInspectionResponse(
             summary=summary,

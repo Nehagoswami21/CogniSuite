@@ -6,6 +6,7 @@ import CodeAnalyzer from './components/CodeAnalyzer';
 import VoiceAssistant from './components/VoiceAssistant';
 import SVGEditor from './components/SVGEditor';
 import Settings from './components/Settings';
+import { getApiUrl } from './utils/api';
 
 const TAB_TITLES = {
   'data-generator': 'Data Generator',
@@ -32,7 +33,7 @@ function App() {
   }, [theme]);
 
   useEffect(() => {
-    const apiUrl = import.meta.env.VITE_API_URL || 'https://cognisuite.onrender.com';
+    const apiUrl = getApiUrl();
     fetch(`${apiUrl}/`)
       .then((res) => setBackendStatus(res.ok ? 'online' : 'waking'))
       .catch(() => setBackendStatus('waking'));

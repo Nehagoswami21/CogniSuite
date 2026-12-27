@@ -1,8 +1,7 @@
 import React, { useState, useRef } from 'react';
 import axios from 'axios';
 import { FileText, UploadCloud, Sparkles, CheckCircle2, Loader2, FileCheck } from 'lucide-react';
-
-const API_URL = import.meta.env.VITE_API_URL || 'https://cognisuite.onrender.com';
+import { getApiUrl } from '../utils/api';
 
 const DocInspector = () => {
   const [file, setFile] = useState(null);
@@ -35,7 +34,7 @@ const DocInspector = () => {
     formData.append('file', file);
 
     try {
-      const response = await axios.post(`${API_URL}/api/upload-doc`, formData, {
+      const response = await axios.post(`${getApiUrl()}/api/upload-doc`, formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
       setUploadResult(response.data);
@@ -51,7 +50,7 @@ const DocInspector = () => {
     setLoading(true);
     setError('');
     try {
-      const response = await axios.post(`${API_URL}/api/inspect-doc`, {
+      const response = await axios.post(`${getApiUrl()}/api/inspect-doc`, {
         file_id: uploadResult.file_id,
       });
       setInspection(response.data);

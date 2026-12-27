@@ -1,8 +1,7 @@
 import React, { useState, useRef } from 'react';
 import axios from 'axios';
 import { Mic, MicOff, Volume2, Loader2 } from 'lucide-react';
-
-const API_URL = import.meta.env.VITE_API_URL || 'https://cognisuite.onrender.com';
+import { getApiUrl } from '../utils/api';
 
 const VoiceAssistant = () => {
   const [isRecording, setIsRecording] = useState(false);
@@ -75,7 +74,7 @@ const VoiceAssistant = () => {
     setLoading(true);
     setError('');
     try {
-      const result = await axios.post(`${API_URL}/api/voice-command`, {
+      const result = await axios.post(`${getApiUrl()}/api/voice-command`, {
         audio_data: btoa(unescape(encodeURIComponent(userTranscript))),
       });
       setResponse(result.data);

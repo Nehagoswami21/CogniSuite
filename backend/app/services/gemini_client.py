@@ -42,7 +42,7 @@ class GeminiClient:
         
         Provide specific, actionable feedback. Return ONLY the JSON.
         """
-        response = await self.generate_text(prompt)
+        response = await self.generate_text(prompt, json_mode=True)
         return {"analysis": response}
     
     async def generate_data_schema(self, description: str, count: int) -> dict:
@@ -75,7 +75,7 @@ class GeminiClient:
         
         Return ONLY the JSON, no explanations.
         """
-        response = await self.generate_text(prompt)
+        response = await self.generate_text(prompt, json_mode=True)
         return {"summary": response}
 
 gemini_client = GeminiClient()

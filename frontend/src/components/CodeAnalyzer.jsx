@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
 import axios from 'axios';
 import { Code2, Sparkles, ShieldAlert, Cpu, Loader2 } from 'lucide-react';
-
-const API_URL = import.meta.env.VITE_API_URL || 'https://cognisuite.onrender.com';
+import { getApiUrl } from '../utils/api';
 
 const LANGUAGES = [
   { id: '', label: 'Auto-detect' },
@@ -24,7 +23,7 @@ const CodeAnalyzer = () => {
     setLoading(true);
     setError('');
     try {
-      const response = await axios.post(`${API_URL}/api/analyze-code`, {
+      const response = await axios.post(`${getApiUrl()}/api/analyze-code`, {
         code,
         language: language || null,
       });

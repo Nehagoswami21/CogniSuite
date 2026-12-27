@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
 import axios from 'axios';
 import { Palette, Sparkles, Wand2, Loader2 } from 'lucide-react';
-
-const API_URL = import.meta.env.VITE_API_URL || 'https://cognisuite.onrender.com';
+import { getApiUrl } from '../utils/api';
 
 const SVGEditor = () => {
   const [prompt, setPrompt] = useState('');
@@ -16,7 +15,7 @@ const SVGEditor = () => {
     setLoading(true);
     setError('');
     try {
-      const response = await axios.post(`${API_URL}/api/generate-svg`, { prompt });
+      const response = await axios.post(`${getApiUrl()}/api/generate-svg`, { prompt });
       setSvgContent(response.data.svg_content);
     } catch (err) {
       setError(err?.response?.data?.detail || 'Error generating SVG.');
@@ -29,7 +28,7 @@ const SVGEditor = () => {
     setLoading(true);
     setError('');
     try {
-      const response = await axios.post(`${API_URL}/api/suggest-colors`, { context: prompt });
+      const response = await axios.post(`${getApiUrl()}/api/suggest-colors`, { context: prompt });
       setColors(response.data.colors);
     } catch (err) {
       setError(err?.response?.data?.detail || 'Error suggesting colors.');
@@ -42,7 +41,7 @@ const SVGEditor = () => {
     setLoading(true);
     setError('');
     try {
-      const response = await axios.post(`${API_URL}/api/optimize-svg`, { svg_content: svgContent });
+      const response = await axios.post(`${getApiUrl()}/api/optimize-svg`, { svg_content: svgContent });
       setSvgContent(response.data.optimized_svg);
     } catch (err) {
       setError(err?.response?.data?.detail || 'Error optimizing SVG.');

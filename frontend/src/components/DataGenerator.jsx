@@ -12,9 +12,9 @@ import {
   Loader2,
   Table2,
   Code2,
-  Sparkles,
   CornerDownLeft,
 } from 'lucide-react';
+import HoloCore3D from './HoloCore3D';
 
 const API_URL = import.meta.env.VITE_API_URL || 'https://cognisuite.onrender.com';
 
@@ -31,7 +31,19 @@ const FORMATS = [
   { id: 'sql', label: 'SQL' },
 ];
 
-const DataGenerator = () => {
+const handleTilt = (e) => {
+  const el = e.currentTarget;
+  const rect = el.getBoundingClientRect();
+  const x = (e.clientX - rect.left) / rect.width - 0.5;
+  const y = (e.clientY - rect.top) / rect.height - 0.5;
+  el.style.transform = `perspective(800px) rotateX(${(-y * 10).toFixed(2)}deg) rotateY(${(x * 10).toFixed(2)}deg) translateZ(2px)`;
+};
+
+const resetTilt = (e) => {
+  e.currentTarget.style.transform = 'perspective(800px) rotateX(0deg) rotateY(0deg) translateZ(0px)';
+};
+
+const DataGenerator = ({ theme = 'dark' }) => {
   const [description, setDescription] = useState('');
   const [systemInstructions, setSystemInstructions] = useState('');
   const [showSystem, setShowSystem] = useState(false);
@@ -125,29 +137,31 @@ const DataGenerator = () => {
   };
 
   return (
-    <div className="flex h-full w-full overflow-hidden">
+    <div className="flex h-full w-full gap-2.5 overflow-hidden">
       {/* Center Main Workspace */}
-      <div className="flex-1 flex flex-col min-w-0 h-full">
-        {/* Slim 48px Top Header */}
-        <header
-          className="h-12 shrink-0 border-b px-5 flex items-center justify-between"
-          style={{ backgroundColor: 'var(--bg-canvas)', borderColor: 'var(--border-hairline)' }}
-        >
+      <div className="flex-1 flex flex-col min-w-0 h-full gap-2.5">
+        {/* Floating Glass Top Header */}
+        <header className="glass-panel rounded-2xl h-12 shrink-0 px-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <h2 className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>Data Generator</h2>
+            <h2 className="text-sm font-semibold tracking-tight" style={{ color: 'var(--text-primary)' }}>
+              Data Generator
+            </h2>
             {generatedData && (
-              <div className="flex items-center rounded-lg border p-0.5" style={{ borderColor: 'var(--border-hairline)', backgroundColor: 'var(--bg-panel)' }}>
+              <div
+                className="flex items-center rounded-lg border p-0.5"
+                style={{ borderColor: 'var(--border-glass)', backgroundColor: 'var(--bg-input)' }}
+              >
                 <button
                   onClick={() => setViewMode('table')}
                   className="flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium transition"
-                  style={viewMode === 'table' ? { backgroundColor: 'var(--bg-canvas)', color: 'var(--accent)' } : { color: 'var(--text-muted)' }}
+                  style={viewMode === 'table' ? { backgroundColor: 'var(--accent-soft)', color: 'var(--accent)' } : { color: 'var(--text-muted)' }}
                 >
                   <Table2 size={12} /> Table
                 </button>
                 <button
                   onClick={() => setViewMode('raw')}
                   className="flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium transition"
-                  style={viewMode === 'raw' ? { backgroundColor: 'var(--bg-canvas)', color: 'var(--accent)' } : { color: 'var(--text-muted)' }}
+                  style={viewMode === 'raw' ? { backgroundColor: 'var(--accent-soft)', color: 'var(--accent)' } : { color: 'var(--text-muted)' }}
                 >
                   <Code2 size={12} /> {format.toUpperCase()}
                 </button>
@@ -160,16 +174,16 @@ const DataGenerator = () => {
               onClick={handleCopy}
               disabled={!generatedData}
               title="Copy output"
-              className="p-1.5 rounded-lg transition disabled:opacity-35"
+              className="p-1.5 rounded-lg transition hover:opacity-80 disabled:opacity-30"
               style={{ color: 'var(--text-secondary)' }}
             >
-              {copied ? <Check size={15} className="text-emerald-500" /> : <Copy size={15} />}
+              {copied ? <Check size={15} className="text-emerald-400" /> : <Copy size={15} />}
             </button>
             <button
               onClick={handleDownload}
               disabled={!generatedData}
               title="Export file"
-              className="p-1.5 rounded-lg transition disabled:opacity-35"
+              className="p-1.5 rounded-lg transition hover:opacity-80 disabled:opacity-30"
               style={{ color: 'var(--text-secondary)' }}
             >
               <Download size={15} />
@@ -178,12 +192,12 @@ const DataGenerator = () => {
               onClick={() => { setGeneratedData(null); setError(''); }}
               disabled={!generatedData}
               title="Clear output"
-              className="p-1.5 rounded-lg transition disabled:opacity-35"
+              className="p-1.5 rounded-lg transition hover:opacity-80 disabled:opacity-30"
               style={{ color: 'var(--text-secondary)' }}
             >
               <Trash2 size={15} />
             </button>
-            <div className="h-4 w-px mx-1" style={{ backgroundColor: 'var(--border-hairline)' }} />
+            <div className="h-4 w-px mx-1" style={{ backgroundColor: 'var(--border-glass)' }} />
             <button
               onClick={() => setShowSettings(!showSettings)}
               title="Toggle Run settings"
@@ -196,7 +210,7 @@ const DataGenerator = () => {
         </header>
 
         {/* System / Schema Instructions Strip */}
-        <div className="border-b px-5 py-2" style={{ borderColor: 'var(--border-hairline)' }}>
+        <div className="glass-panel rounded-xl px-4 py-2 shrink-0">
           <button
             onClick={() => setShowSystem(!showSystem)}
             className="flex items-center gap-1.5 text-xs font-medium"
@@ -212,84 +226,92 @@ const DataGenerator = () => {
               onChange={(e) => setSystemInstructions(e.target.value)}
               placeholder="Optional constraints, locale, or formatting rules (e.g., use realistic Japanese names)..."
               className="mt-2 w-full rounded-lg border px-3 py-1.5 text-xs outline-none"
-              style={{ backgroundColor: 'var(--bg-panel)', borderColor: 'var(--border-hairline)', color: 'var(--text-primary)' }}
+              style={{ backgroundColor: 'var(--bg-input)', borderColor: 'var(--border-glass)', color: 'var(--text-primary)' }}
             />
           )}
         </div>
 
-        {/* Main Output Area */}
-        <div className="flex-1 overflow-y-auto px-6 py-5">
+        {/* Open Spatial Output Canvas */}
+        <div className="flex-1 min-h-0 overflow-y-auto px-2 py-2">
           {error && (
-            <div className="mb-4 rounded-lg border border-rose-400/40 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-500">
+            <div className="mb-4 rounded-xl border border-rose-400/40 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-400 backdrop-blur-md">
               {error}
             </div>
           )}
 
-          {!generatedData ? (
+          {!generatedData || loading ? (
             <div className="h-full flex flex-col items-center justify-center text-center">
-              <Sparkles size={24} className="mb-2.5" style={{ color: 'var(--accent)' }} />
-              <p className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>
-                Describe a dataset below to start generating
+              <HoloCore3D loading={loading} theme={theme} />
+              <p className="text-sm font-semibold tracking-tight -mt-2" style={{ color: 'var(--text-primary)' }}>
+                {loading ? 'Synthesizing structured dataset...' : 'Spatial AI Data Studio Ready'}
               </p>
               <p className="text-xs mt-1" style={{ color: 'var(--text-muted)' }}>
-                Press <span className="font-mono">Ctrl + Enter</span> to run
+                {loading ? 'Streaming schema rows from Gemini API' : (
+                  <>Pick a preset below or press <span className="font-mono">Ctrl + Enter</span> to run</>
+                )}
               </p>
             </div>
           ) : viewMode === 'table' && tableHeaders.length > 0 ? (
-            <div className="overflow-x-auto rounded-lg border" style={{ borderColor: 'var(--border-hairline)' }}>
-              <table className="w-full text-left text-xs">
-                <thead className="border-b" style={{ backgroundColor: 'var(--bg-panel)', borderColor: 'var(--border-hairline)' }}>
-                  <tr>
-                    {tableHeaders.map((h) => (
-                      <th key={h} className="px-3.5 py-2 font-semibold font-mono" style={{ color: 'var(--text-secondary)' }}>
-                        {h}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody className="divide-y" style={{ borderColor: 'var(--border-hairline)' }}>
-                  {rows.map((row, i) => (
-                    <tr key={i}>
+            <div className="spatial-enter glass-panel rounded-2xl overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="border-b" style={{ backgroundColor: 'var(--bg-hover)', borderColor: 'var(--border-glass)' }}>
+                    <tr>
                       {tableHeaders.map((h) => (
-                        <td key={h} className="px-3.5 py-2 whitespace-nowrap font-mono text-[12px]" style={{ color: 'var(--text-primary)' }}>
-                          {typeof row[h] === 'object' ? JSON.stringify(row[h]) : String(row[h] ?? '')}
-                        </td>
+                        <th key={h} className="px-4 py-2.5 font-semibold font-mono" style={{ color: 'var(--accent)' }}>
+                          {h}
+                        </th>
                       ))}
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody className="divide-y" style={{ borderColor: 'var(--border-glass)' }}>
+                    {rows.map((row, i) => (
+                      <tr key={i} className="transition-colors hover:bg-white/[0.03]">
+                        {tableHeaders.map((h) => (
+                          <td key={h} className="px-4 py-2.5 whitespace-nowrap font-mono text-[12px]" style={{ color: 'var(--text-primary)' }}>
+                            {typeof row[h] === 'object' ? JSON.stringify(row[h]) : String(row[h] ?? '')}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           ) : (
             <pre
-              className="rounded-lg border p-4 text-xs font-mono overflow-x-auto leading-relaxed"
-              style={{ backgroundColor: 'var(--bg-panel)', borderColor: 'var(--border-hairline)', color: 'var(--text-primary)' }}
+              className="spatial-enter glass-panel rounded-2xl p-4 text-xs font-mono overflow-x-auto leading-relaxed"
+              style={{ color: 'var(--text-primary)' }}
             >
               {formattedRaw}
             </pre>
           )}
         </div>
 
-        {/* Bottom Anchored AI Studio Composer */}
-        <div className="shrink-0 px-6 pb-4 pt-2">
-          <div className="flex flex-wrap gap-1.5 mb-2">
+        {/* Bottom Floating Frosted-Glass Composer */}
+        <div className="shrink-0 pb-1">
+          <div className="flex flex-wrap gap-1.5 mb-2 px-1">
             {PRESETS.map((p) => (
               <button
                 key={p.label}
                 type="button"
                 onClick={() => setDescription(p.prompt)}
-                className="rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition hover:opacity-80"
-                style={{ backgroundColor: 'var(--bg-panel)', borderColor: 'var(--border-hairline)', color: 'var(--text-secondary)' }}
+                onMouseMove={handleTilt}
+                onMouseLeave={resetTilt}
+                className="tilt-3d rounded-full border px-3 py-1 text-[11px] font-medium backdrop-blur-md"
+                style={{
+                  backgroundColor: 'var(--bg-glass)',
+                  borderColor: 'var(--border-glass)',
+                  color: 'var(--text-secondary)',
+                  boxShadow: 'inset 0 1px 0 var(--specular-top)',
+                }}
               >
                 {p.label}
               </button>
             ))}
           </div>
 
-          <div
-            className="flex items-end gap-3 rounded-2xl border px-4 py-2.5"
-            style={{ backgroundColor: 'var(--bg-panel)', borderColor: 'var(--border-hairline)' }}
-          >
+          <div className="glass-composer flex items-end gap-3 rounded-2xl px-4 py-3">
             <textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
@@ -307,8 +329,7 @@ const DataGenerator = () => {
             <button
               onClick={generateData}
               disabled={loading || !description.trim()}
-              className="shrink-0 inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold transition disabled:opacity-40"
-              style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-text)' }}
+              className="btn-shimmer shrink-0 inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-indigo-500 via-violet-500 to-indigo-600 px-4 py-2 text-xs font-semibold text-white disabled:opacity-40"
             >
               {loading ? <Loader2 size={14} className="animate-spin" /> : <span>Run</span>}
               {!loading && <CornerDownLeft size={12} />}
@@ -317,13 +338,10 @@ const DataGenerator = () => {
         </div>
       </div>
 
-      {/* Right Run Settings Inspector Panel */}
+      {/* Right Floating Glass Run Settings Inspector */}
       {showSettings && (
-        <aside
-          className="w-[280px] shrink-0 border-l flex flex-col h-full overflow-y-auto"
-          style={{ backgroundColor: 'var(--bg-panel)', borderColor: 'var(--border-hairline)' }}
-        >
-          <div className="h-12 shrink-0 border-b px-4 flex items-center justify-between" style={{ borderColor: 'var(--border-hairline)' }}>
+        <aside className="glass-panel rounded-2xl w-[280px] shrink-0 flex flex-col h-full overflow-y-auto">
+          <div className="h-12 shrink-0 border-b px-4 flex items-center justify-between" style={{ borderColor: 'var(--border-glass)' }}>
             <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
               Run settings
             </span>
@@ -334,8 +352,8 @@ const DataGenerator = () => {
             <div>
               <label className="block font-medium mb-1.5" style={{ color: 'var(--text-muted)' }}>Model</label>
               <div
-                className="rounded-lg border px-3 py-2 font-medium flex items-center justify-between"
-                style={{ backgroundColor: 'var(--bg-canvas)', borderColor: 'var(--border-hairline)', color: 'var(--text-primary)' }}
+                className="rounded-xl border px-3 py-2 font-medium flex items-center justify-between"
+                style={{ backgroundColor: 'var(--bg-input)', borderColor: 'var(--border-glass)', color: 'var(--text-primary)' }}
               >
                 <span>Gemini API</span>
                 <span className="text-[10px] font-mono px-1.5 py-0.5 rounded" style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent)' }}>
@@ -354,8 +372,8 @@ const DataGenerator = () => {
                   onChange={(e) => setRecordCount(Math.max(1, Math.min(100, parseInt(e.target.value) || 1)))}
                   min="1"
                   max="100"
-                  className="w-14 rounded-md border px-2 py-0.5 text-right font-mono outline-none"
-                  style={{ backgroundColor: 'var(--bg-canvas)', borderColor: 'var(--border-hairline)', color: 'var(--text-primary)' }}
+                  className="w-14 rounded-lg border px-2 py-0.5 text-right font-mono outline-none"
+                  style={{ backgroundColor: 'var(--bg-input)', borderColor: 'var(--border-glass)', color: 'var(--text-primary)' }}
                 />
               </div>
               <input
@@ -364,20 +382,20 @@ const DataGenerator = () => {
                 max="100"
                 value={recordCount}
                 onChange={(e) => setRecordCount(parseInt(e.target.value))}
-                className="w-full accent-[#1a73e8]"
+                className="w-full accent-indigo-500 cursor-pointer"
               />
             </div>
 
             {/* Output Format Segmented Control */}
             <div>
               <label className="block font-medium mb-1.5" style={{ color: 'var(--text-muted)' }}>Output Format</label>
-              <div className="grid grid-cols-3 rounded-lg border p-0.5" style={{ backgroundColor: 'var(--bg-canvas)', borderColor: 'var(--border-hairline)' }}>
+              <div className="grid grid-cols-3 rounded-xl border p-0.5" style={{ backgroundColor: 'var(--bg-input)', borderColor: 'var(--border-glass)' }}>
                 {FORMATS.map((f) => (
                   <button
                     key={f.id}
                     type="button"
                     onClick={() => setFormat(f.id)}
-                    className="py-1.5 rounded-md font-medium whitespace-nowrap transition"
+                    className="py-1.5 rounded-lg font-medium whitespace-nowrap transition"
                     style={format === f.id ? { backgroundColor: 'var(--accent-soft)', color: 'var(--accent)' } : { color: 'var(--text-secondary)' }}
                   >
                     {f.label}
@@ -387,7 +405,7 @@ const DataGenerator = () => {
             </div>
 
             {/* Collapsible Structured Schema */}
-            <div className="border-t pt-4" style={{ borderColor: 'var(--border-hairline)' }}>
+            <div className="border-t pt-4" style={{ borderColor: 'var(--border-glass)' }}>
               <button
                 type="button"
                 onClick={() => setShowSchema(!showSchema)}
@@ -410,8 +428,8 @@ const DataGenerator = () => {
                           next[idx].name = e.target.value;
                           setColumns(next);
                         }}
-                        className="flex-1 min-w-0 rounded-md border px-2 py-1 font-mono outline-none"
-                        style={{ backgroundColor: 'var(--bg-canvas)', borderColor: 'var(--border-hairline)', color: 'var(--text-primary)' }}
+                        className="flex-1 min-w-0 rounded-lg border px-2 py-1 font-mono outline-none"
+                        style={{ backgroundColor: 'var(--bg-input)', borderColor: 'var(--border-glass)', color: 'var(--text-primary)' }}
                       />
                       <select
                         value={col.type}
@@ -420,8 +438,8 @@ const DataGenerator = () => {
                           next[idx].type = e.target.value;
                           setColumns(next);
                         }}
-                        className="rounded-md border px-1.5 py-1 outline-none"
-                        style={{ backgroundColor: 'var(--bg-canvas)', borderColor: 'var(--border-hairline)', color: 'var(--text-primary)' }}
+                        className="rounded-lg border px-1.5 py-1 outline-none"
+                        style={{ backgroundColor: 'var(--bg-input)', borderColor: 'var(--border-glass)', color: 'var(--text-primary)' }}
                       >
                         <option value="string">str</option>
                         <option value="number">num</option>
@@ -432,7 +450,7 @@ const DataGenerator = () => {
                       <button
                         type="button"
                         onClick={() => setColumns(columns.filter((_, i) => i !== idx))}
-                        className="p-1 text-rose-500"
+                        className="p-1 text-rose-400 hover:opacity-80"
                       >
                         <Trash2 size={12} />
                       </button>

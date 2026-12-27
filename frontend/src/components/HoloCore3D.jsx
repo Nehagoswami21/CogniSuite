@@ -1,0 +1,251 @@
+import React, { useEffect, useRef } from 'react';
+
+const HoloCore3D = ({ loading = false, theme = 'dark' }) => {
+  const canvasRef = useRef(null);
+  const mouseRef = useRef({ x: 0, y: 0, targetX: 0, targetY: 0 });
+  const loadingRef = useRef(loading);
+  const themeRef = useRef(theme);
+
+  useEffect(() => {
+    loadingRef.current = loading;
+  }, [loading]);
+
+  useEffect(() => {
+    themeRef.current = theme;
+  }, [theme]);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    let rafId;
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const size = 280;
+    canvas.width = size * dpr;
+    canvas.height = size * dpr;
+    canvas.style.width = `${size}px`;
+    canvas.style.height = `${size}px`;
+    ctx.scale(dpr, dpr);
+
+    // Build unit icosahedron vertices and triangular faces
+    const t = (1 + Math.sqrt(5)) / 2;
+    const rawVerts = [
+      [-1, t, 0], [1, t, 0], [-1, -t, 0], [1, -t, 0],
+      [0, -1, t], [0, 1, t], [0, -1, -t], [0, 1, -t],
+      [t, 0, -1], [t, 0, 1], [-t, 0, -1], [-t, 0, 1],
+    ];
+    const verts = rawVerts.map(([x, y, z]) => {
+      const len = Math.hypot(x, y, z);
+      return [x / len, y / len, z / len];
+    });
+
+    const faces = [
+      [0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11],
+      [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8],
+      [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9],
+      [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1],
+    ];
+
+    // Unique edges
+    const edgeSet = new Set();
+    const edges = [];
+    faces.forEach(([a, b, c]) => {
+      [[a, b], [b, c], [c, a]].forEach(([u, v]) => {
+        const key = u < v ? `${u}-${v}` : `${v}-${u}`;
+        if (!edgeSet.has(key)) {
+          edgeSet.add(key);
+          edges.push([u, v]);
+        }
+      });
+    });
+
+    // Orbiting 3D data particles
+    const particles = Array.from({ length: 42 }, (_, i) => ({
+      radius: 1.32 + (i % 5) * 0.14,
+      theta: (i / 42) * Math.PI * 2,
+      phi: ((i * 7) % 13) / 13 * Math.PI - Math.PI / 2,
+      speed: 0.008 + (i % 4) * 0.004,
+      size: 1.2 + (i % 3) * 0.7,
+    }));
+
+    const handleMove = (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+      const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+      mouseRef.current.targetX = Math.max(-1.2, Math.min(1.2, nx));
+      mouseRef.current.targetY = Math.max(-1.2, Math.min(1.2, ny));
+    };
+
+    window.addEventListener('mousemove', handleMove, { passive: true });
+
+    let angleY = 0;
+    let angleX = 0.35;
+    let speedMult = 1;
+    let time = 0;
+
+    const project = ([x, y, z], ax, ay, scale, floatY) => {
+      // Rotate Y
+      const cosY = Math.cos(ay);
+      const sinY = Math.sin(ay);
+      const x1 = x * cosY - z * sinY;
+      const z1 = x * sinY + z * cosY;
+      // Rotate X
+      const cosX = Math.cos(ax);
+      const sinX = Math.sin(ax);
+      const y2 = y * cosX - z1 * sinX;
+      const z2 = y * sinX + z1 * cosX;
+
+      const fov = 3.6;
+      const perspective = fov / (fov + z2);
+      return {
+        x: size / 2 + x1 * scale * perspective,
+        y: size / 2 + floatY + y2 * scale * perspective,
+        z: z2,
+        p: perspective,
+      };
+    };
+
+    const render = () => {
+      time += 0.016;
+      const isLoading = loadingRef.current;
+      const isDark = themeRef.current === 'dark';
+
+      // Smoothly interpolate speed and mouse parallax
+      const targetMult = isLoading ? 4.2 : 1;
+      speedMult += (targetMult - speedMult) * 0.06;
+      mouseRef.current.x += (mouseRef.current.targetX - mouseRef.current.x) * 0.06;
+      mouseRef.current.y += (mouseRef.current.targetY - mouseRef.current.y) * 0.06;
+
+      angleY += 0.008 * speedMult;
+      const curAx = angleX + mouseRef.current.y * 0.38;
+      const curAy = angleY + mouseRef.current.x * 0.48;
+      const floatY = Math.sin(time * 2.1) * 5;
+      const pulse = isLoading ? 0.55 + 0.45 * Math.sin(time * 8) : 0.35 + 0.15 * Math.sin(time * 2.2);
+
+      ctx.clearRect(0, 0, size, size);
+
+      // Volumetric core glow
+      const cx = size / 2;
+      const cy = size / 2 + floatY;
+      const glow = ctx.createRadialGradient(cx, cy, 4, cx, cy, isLoading ? 105 : 88);
+      if (isDark) {
+        glow.addColorStop(0, `rgba(129, 140, 248, ${0.42 * pulse + 0.12})`);
+        glow.addColorStop(0.5, `rgba(56, 189, 248, ${0.18 * pulse + 0.04})`);
+        glow.addColorStop(1, 'rgba(15, 23, 42, 0)');
+      } else {
+        glow.addColorStop(0, `rgba(79, 70, 229, ${0.32 * pulse + 0.08})`);
+        glow.addColorStop(0.5, `rgba(14, 165, 233, ${0.14 * pulse + 0.03})`);
+        glow.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      }
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 110, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Orbiting 3D rings
+      [
+        { tiltX: 1.18, tiltY: time * 0.4, r: 92, color: isDark ? 'rgba(138, 180, 248, 0.28)' : 'rgba(79, 70, 229, 0.24)' },
+        { tiltX: -0.95, tiltY: -time * 0.32, r: 106, color: isDark ? 'rgba(167, 139, 250, 0.22)' : 'rgba(124, 58, 237, 0.2)' },
+      ].forEach((ring) => {
+        ctx.beginPath();
+        for (let i = 0; i <= 64; i++) {
+          const a = (i / 64) * Math.PI * 2;
+          const pt = project([Math.cos(a), 0, Math.sin(a)], ring.tiltX + mouseRef.current.y * 0.25, ring.tiltY + mouseRef.current.x * 0.25, ring.r, floatY);
+          if (i === 0) ctx.moveTo(pt.x, pt.y);
+          else ctx.lineTo(pt.x, pt.y);
+        }
+        ctx.strokeStyle = ring.color;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      });
+
+      const scale = 64;
+      const projVerts = verts.map((v) => project(v, curAx, curAy, scale, floatY));
+
+      // Depth-sorted translucent glass faces
+      const sortedFaces = faces
+        .map((f) => {
+          const avgZ = (projVerts[f[0]].z + projVerts[f[1]].z + projVerts[f[2]].z) / 3;
+          return { f, avgZ };
+        })
+        .sort((a, b) => b.avgZ - a.avgZ);
+
+      sortedFaces.forEach(({ f, avgZ }) => {
+        const p0 = projVerts[f[0]];
+        const p1 = projVerts[f[1]];
+        const p2 = projVerts[f[2]];
+        const depthAlpha = Math.max(0.03, Math.min(0.24, (1 - avgZ) * 0.11));
+        ctx.beginPath();
+        ctx.moveTo(p0.x, p0.y);
+        ctx.lineTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.closePath();
+        ctx.fillStyle = isDark
+          ? `rgba(129, 140, 248, ${depthAlpha + (isLoading ? 0.08 : 0)})`
+          : `rgba(99, 102, 241, ${depthAlpha + (isLoading ? 0.07 : 0)})`;
+        ctx.fill();
+      });
+
+      // Holographic wireframe edges
+      edges.forEach(([u, v]) => {
+        const pu = projVerts[u];
+        const pv = projVerts[v];
+        const avgZ = (pu.z + pv.z) / 2;
+        const alpha = Math.max(0.2, Math.min(0.95, 0.58 - avgZ * 0.35));
+        ctx.beginPath();
+        ctx.moveTo(pu.x, pu.y);
+        ctx.lineTo(pv.x, pv.y);
+        ctx.strokeStyle = isDark
+          ? `rgba(165, 180, 252, ${alpha})`
+          : `rgba(79, 70, 229, ${alpha})`;
+        ctx.lineWidth = avgZ < 0 ? 1.45 : 0.85;
+        ctx.stroke();
+      });
+
+      // Glowing vertices
+      projVerts.forEach((pv) => {
+        const alpha = Math.max(0.25, Math.min(1, 0.7 - pv.z * 0.35));
+        ctx.beginPath();
+        ctx.arc(pv.x, pv.y, pv.z < 0 ? 2.2 : 1.4, 0, Math.PI * 2);
+        ctx.fillStyle = isDark ? `rgba(199, 210, 254, ${alpha})` : `rgba(67, 56, 202, ${alpha})`;
+        ctx.fill();
+      });
+
+      // Orbiting data particles
+      particles.forEach((pt, idx) => {
+        const theta = pt.theta + time * pt.speed * 60 * speedMult * 0.12;
+        const x = pt.radius * Math.cos(pt.phi) * Math.cos(theta);
+        const y = pt.radius * Math.sin(pt.phi);
+        const z = pt.radius * Math.cos(pt.phi) * Math.sin(theta);
+        const projected = project([x, y, z], curAx * 0.5, curAy * 0.4, scale, floatY);
+        const alpha = Math.max(0.15, Math.min(0.85, 0.55 - projected.z * 0.25));
+        ctx.beginPath();
+        ctx.arc(projected.x, projected.y, pt.size * projected.p, 0, Math.PI * 2);
+        ctx.fillStyle =
+          idx % 3 === 0
+            ? `rgba(56, 189, 248, ${alpha})`
+            : isDark
+              ? `rgba(196, 181, 253, ${alpha})`
+              : `rgba(99, 102, 241, ${alpha})`;
+        ctx.fill();
+      });
+
+      rafId = requestAnimationFrame(render);
+    };
+
+    render();
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('mousemove', handleMove);
+    };
+  }, []);
+
+  return (
+    <div className="relative flex items-center justify-center select-none pointer-events-none">
+      <canvas ref={canvasRef} className="block" />
+    </div>
+  );
+};
+
+export default HoloCore3D;

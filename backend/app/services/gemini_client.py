@@ -9,11 +9,19 @@ class GeminiClient:
         genai.configure(api_key=settings.gemini_api_key)
         self.model = genai.GenerativeModel(settings.gemini_model)
     
-    async def generate_text(self, prompt: str) -> str:
+    async def generate_text(self, prompt: str, json_mode: bool = False) -> str:
+        gen_config = {"response_mime_type": "application/json"} if json_mode else None
         try:
-            response = self.model.generate_content(prompt)
+            response = self.model.generate_content(prompt, generation_config=gen_config)
             return response.text
         except Exception as e:
+            if "404" in str(e) or "not found" in str(e).lower():
+                try:
+                    fallback = genai.GenerativeModel("gemini-2.0-flash")
+                    response = fallback.generate_content(prompt, generation_config=gen_config)
+                    return response.text
+                except Exception as fallback_err:
+                    return f"Error generating text: {str(fallback_err)}"
             return f"Error generating text: {str(e)}"
     
     async def analyze_code(self, code: str, language: Optional[str] = None) -> dict:
@@ -49,7 +57,7 @@ class GeminiClient:
         
         Example format: [{{"field1": "value1", "field2": "value2"}}, ...]
         """
-        response = await self.generate_text(prompt)
+        response = await self.generate_text(prompt, json_mode=True)
         return {"data": response}
     
     async def summarize_document(self, text: str) -> dict:

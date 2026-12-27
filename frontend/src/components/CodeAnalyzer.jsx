@@ -1,101 +1,171 @@
 import React, { useState } from 'react';
 import axios from 'axios';
+import { Code2, Sparkles, ShieldAlert, Cpu, Loader2 } from 'lucide-react';
+
+const API_URL = import.meta.env.VITE_API_URL || 'https://cognisuite.onrender.com';
+
+const LANGUAGES = [
+  { id: '', label: 'Auto-detect' },
+  { id: 'Python', label: 'Python' },
+  { id: 'JavaScript', label: 'JavaScript' },
+  { id: 'Java', label: 'Java' },
+  { id: 'SQL', label: 'SQL' },
+];
 
 const CodeAnalyzer = () => {
   const [code, setCode] = useState('');
   const [language, setLanguage] = useState('');
   const [analysis, setAnalysis] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
   const analyzeCode = async () => {
+    if (!code.trim() || loading) return;
     setLoading(true);
+    setError('');
     try {
-      const response = await axios.post('http://localhost:8000/api/analyze-code', {
+      const response = await axios.post(`${API_URL}/api/analyze-code`, {
         code,
-        language: language || null
+        language: language || null,
       });
       setAnalysis(response.data);
-    } catch (error) {
-      console.error('Error analyzing code:', error);
+    } catch (err) {
+      setError(err?.response?.data?.detail || 'Error analyzing code. Make sure the backend API is awake.');
     }
     setLoading(false);
   };
 
   return (
-    <div className="p-6">
-      <h2 className="text-3xl font-bold mb-6">Code Analyzer</h2>
-      
-      <div className="bg-white rounded-lg shadow p-6 mb-6">
-        <div className="mb-4">
-          <label className="block text-sm font-medium mb-2">Programming Language (Optional)</label>
-          <input
-            type="text"
-            value={language}
-            onChange={(e) => setLanguage(e.target.value)}
-            placeholder="e.g., Python, JavaScript, Java..."
-            className="w-full p-3 border rounded-lg"
-          />
+    <div className="max-w-4xl mx-auto space-y-5">
+      <div className="glass-panel rounded-2xl p-6 space-y-4">
+        {/* Language Pill Row */}
+        <div>
+          <label className="block text-xs font-semibold uppercase tracking-wider mb-2" style={{ color: 'var(--text-muted)' }}>
+            Language
+          </label>
+          <div className="flex flex-wrap gap-1.5">
+            {LANGUAGES.map((lang) => {
+              const active = language === lang.id;
+              return (
+                <button
+                  key={lang.label}
+                  type="button"
+                  onClick={() => setLanguage(lang.id)}
+                  className="rounded-full border px-3 py-1 text-xs font-medium transition"
+                  style={
+                    active
+                      ? { background: 'var(--active-gradient)', borderColor: 'var(--active-border)', color: 'var(--active-text)' }
+                      : { backgroundColor: 'var(--bg-input)', borderColor: 'var(--border-glass)', color: 'var(--text-secondary)' }
+                  }
+                >
+                  {lang.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
-        
-        <div className="mb-4">
-          <label className="block text-sm font-medium mb-2">Code to Analyze</label>
+
+        {/* Monospace Code Editor Box */}
+        <div>
+          <label className="block text-xs font-semibold uppercase tracking-wider mb-2" style={{ color: 'var(--text-muted)' }}>
+            Source Code
+          </label>
           <textarea
             value={code}
             onChange={(e) => setCode(e.target.value)}
-            placeholder="Paste your code here..."
-            className="w-full p-3 border rounded-lg font-mono"
+            placeholder="Paste your Python, JavaScript, Java, or SQL code here..."
             rows={12}
+            spellCheck={false}
+            className="w-full rounded-xl border p-4 text-xs font-mono leading-relaxed outline-none transition focus:ring-2 focus:ring-indigo-500/30"
+            style={{
+              backgroundColor: 'var(--bg-input)',
+              borderColor: 'var(--border-glass)',
+              color: 'var(--text-primary)',
+            }}
           />
         </div>
-        
+
+        {error && (
+          <div className="rounded-xl border border-rose-400/40 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-400">
+            {error}
+          </div>
+        )}
+
         <button
           onClick={analyzeCode}
-          disabled={loading || !code}
-          className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 disabled:opacity-50"
+          disabled={loading || !code.trim()}
+          className="btn-shimmer inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold text-white disabled:opacity-40"
         >
-          {loading ? 'Analyzing...' : 'Analyze Code'}
+          {loading ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}
+          {loading ? 'Analyzing Code...' : 'Analyze Code'}
         </button>
       </div>
-      
+
+      {/* Analysis Results */}
       {analysis && (
-        <div className="bg-white rounded-lg shadow p-6">
-          <h3 className="text-xl font-semibold mb-4">Code Analysis Results</h3>
-          
-          <div className="mb-6">
-            <h4 className="font-semibold mb-2">Quality Score</h4>
-            <div className="flex items-center">
-              <div className="w-full bg-gray-200 rounded-full h-2.5">
-                <div 
-                  className="bg-blue-600 h-2.5 rounded-full" 
-                  style={{ width: `${(analysis.quality_score / 10) * 100}%` }}
-                ></div>
-              </div>
-              <span className="ml-3 text-sm font-medium">{analysis.quality_score}/10</span>
+        <div className="spatial-enter glass-panel rounded-2xl p-6 space-y-5">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Code2 size={16} style={{ color: 'var(--accent)' }} />
+              <h3 className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
+                Code Analysis Results
+              </h3>
             </div>
+            <span
+              className="rounded-full px-3 py-1 text-xs font-mono font-semibold"
+              style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent)' }}
+            >
+              Score: {analysis.quality_score}/10
+            </span>
           </div>
-          
-          <div className="mb-4">
-            <h4 className="font-semibold mb-2">Improvement Suggestions</h4>
-            <ul className="list-disc list-inside text-gray-700">
-              {analysis.improvements.map((improvement, index) => (
-                <li key={index} className="mb-1">{improvement}</li>
-              ))}
-            </ul>
+
+          {/* Quality Bar */}
+          <div className="w-full rounded-full h-2 overflow-hidden" style={{ backgroundColor: 'var(--bg-input)' }}>
+            <div
+              className="h-2 rounded-full transition-all duration-500"
+              style={{
+                width: `${Math.min(100, Math.max(0, (analysis.quality_score / 10) * 100))}%`,
+                background: 'var(--run-gradient)',
+              }}
+            />
           </div>
-          
-          <div className="mb-4">
-            <h4 className="font-semibold mb-2">Complexity Analysis</h4>
-            <p className="text-gray-700">{analysis.complexity_analysis}</p>
-          </div>
-          
-          <div className="mb-4">
-            <h4 className="font-semibold mb-2">Security Concerns</h4>
-            <ul className="list-disc list-inside text-gray-700">
-              {analysis.security_concerns.map((concern, index) => (
-                <li key={index} className="mb-1">{concern}</li>
-              ))}
-            </ul>
-          </div>
+
+          {Array.isArray(analysis.improvements) && analysis.improvements.length > 0 && (
+            <div>
+              <h4 className="text-xs font-semibold uppercase tracking-wider mb-2" style={{ color: 'var(--text-muted)' }}>
+                Improvement Suggestions
+              </h4>
+              <ul className="space-y-1.5 text-sm list-disc list-inside" style={{ color: 'var(--text-secondary)' }}>
+                {analysis.improvements.map((improvement, index) => (
+                  <li key={index}>{improvement}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {analysis.complexity_analysis && (
+            <div>
+              <h4 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider mb-1.5" style={{ color: 'var(--text-muted)' }}>
+                <Cpu size={13} /> Complexity Analysis
+              </h4>
+              <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                {analysis.complexity_analysis}
+              </p>
+            </div>
+          )}
+
+          {Array.isArray(analysis.security_concerns) && analysis.security_concerns.length > 0 && (
+            <div>
+              <h4 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider mb-2" style={{ color: 'var(--text-muted)' }}>
+                <ShieldAlert size={13} /> Security Concerns
+              </h4>
+              <ul className="space-y-1.5 text-sm list-disc list-inside" style={{ color: 'var(--text-secondary)' }}>
+                {analysis.security_concerns.map((concern, index) => (
+                  <li key={index}>{concern}</li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
       )}
     </div>

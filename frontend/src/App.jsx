@@ -20,7 +20,11 @@ function App() {
   const [activeTab, setActiveTab] = useState('data-generator');
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [backendStatus, setBackendStatus] = useState('checking');
-  const [theme, setTheme] = useState(() => localStorage.getItem('cognisuite_spatial_theme') || 'dark');
+  const [theme, setTheme] = useState(() => {
+    const saved = localStorage.getItem('cognisuite_spatial_theme');
+    if (saved === 'light') return 'frost';
+    return saved || 'dark';
+  });
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -47,7 +51,7 @@ function App() {
       case 'svg-editor':
         return <SVGEditor />;
       case 'settings':
-        return <Settings />;
+        return <Settings theme={theme} setTheme={setTheme} />;
       default:
         return <DataGenerator theme={theme} />;
     }
@@ -63,19 +67,19 @@ function App() {
         <div
           className="aurora-blob-1 absolute -top-28 left-1/4 h-[460px] w-[460px] rounded-full blur-[110px]"
           style={{
-            background: theme === 'dark' ? 'rgba(79, 70, 229, 0.24)' : 'rgba(186, 230, 253, 0.85)',
+            background: theme !== 'frost' ? 'rgba(79, 70, 229, 0.24)' : 'rgba(186, 230, 253, 0.85)',
           }}
         />
         <div
           className="aurora-blob-2 absolute top-1/3 -right-20 h-[440px] w-[440px] rounded-full blur-[120px]"
           style={{
-            background: theme === 'dark' ? 'rgba(139, 92, 246, 0.2)' : 'rgba(224, 231, 255, 0.9)',
+            background: theme !== 'frost' ? 'rgba(139, 92, 246, 0.2)' : 'rgba(224, 231, 255, 0.9)',
           }}
         />
         <div
           className="aurora-blob-3 absolute -bottom-28 left-1/3 h-[400px] w-[400px] rounded-full blur-[100px]"
           style={{
-            background: theme === 'dark' ? 'rgba(14, 165, 233, 0.16)' : 'rgba(255, 255, 255, 0.95)',
+            background: theme !== 'frost' ? 'rgba(14, 165, 233, 0.16)' : 'rgba(255, 255, 255, 0.95)',
           }}
         />
       </div>

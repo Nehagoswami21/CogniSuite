@@ -30,7 +30,7 @@
   --run-gradient: linear-gradient(90deg, #6366f1, #8b5cf6, #4f46e5);
 }
 
-[data-theme='light'] {
+[data-theme='frost'] {
   --bg-obsidian: linear-gradient(135deg, #eaf4ff 0%, #dceeff 50%, #f0f7ff 100%);
   --bg-glass: rgba(255, 255, 255, 0.58);
   --bg-glass-strong: rgba(255, 255, 255, 0.68);

@@ -105,7 +105,7 @@ const HoloCore3D = ({ loading = false, theme = 'dark' }) => {
     const render = () => {
       time += 0.016;
       const isLoading = loadingRef.current;
-      const isDark = themeRef.current === 'dark';
+      const isDark = document.documentElement.dataset.theme !== 'frost';
 
       const targetMult = isLoading ? 4.2 : 1;
       speedMult += (targetMult - speedMult) * 0.06;

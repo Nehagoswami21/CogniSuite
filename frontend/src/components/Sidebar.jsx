@@ -49,7 +49,7 @@ const Sidebar = ({ activeTab, setActiveTab, collapsed, setCollapsed, theme, setT
               <div
                 className="flex h-6 w-6 items-center justify-center rounded-lg text-white shadow-sm"
                 style={{
-                  background: theme === 'light'
+                  background: theme === 'frost'
                     ? 'linear-gradient(135deg, #2563eb 0%, #38bdf8 100%)'
                     : 'linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)',
                 }}
@@ -105,13 +105,13 @@ const Sidebar = ({ activeTab, setActiveTab, collapsed, setCollapsed, theme, setT
           </div>
           {!collapsed && (
             <button
-              onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-              title={theme === 'dark' ? 'Switch to Frost Crystal' : 'Switch to Dark Obsidian'}
+              onClick={() => setTheme(theme === 'frost' ? 'dark' : 'frost')}
+              title={theme === 'frost' ? 'Switch to Dark Obsidian' : 'Switch to Frost Crystal'}
               className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border text-[11px] font-medium transition hover:opacity-85"
               style={{ color: 'var(--text-secondary)', backgroundColor: 'var(--bg-hover)', borderColor: 'var(--border-glass)' }}
             >
-              {theme === 'dark' ? <Sun size={12} /> : <Moon size={12} />}
-              <span>{theme === 'dark' ? 'Frost' : 'Obsidian'}</span>
+              {theme === 'frost' ? <Moon size={12} /> : <Sun size={12} />}
+              <span>{theme === 'frost' ? 'Obsidian' : 'Frost'}</span>
             </button>
           )}
         </div>

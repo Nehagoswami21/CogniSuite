@@ -105,7 +105,9 @@ const HoloCore3D = ({ loading = false, theme = 'dark' }) => {
     const render = () => {
       time += 0.016;
       const isLoading = loadingRef.current;
-      const isDark = document.documentElement.dataset.theme !== 'frost';
+      const activeTheme = document.documentElement.dataset.theme || 'dark';
+      const isDark = activeTheme !== 'frost' && activeTheme !== 'sakura';
+      const isSakura = activeTheme === 'sakura';
 
       const targetMult = isLoading ? 4.2 : 1;
       speedMult += (targetMult - speedMult) * 0.06;
@@ -119,6 +121,79 @@ const HoloCore3D = ({ loading = false, theme = 'dark' }) => {
       const pulse = isLoading ? 0.55 + 0.45 * Math.sin(time * 8) : 0.35 + 0.15 * Math.sin(time * 2.2);
 
       ctx.clearRect(0, 0, size, size);
+
+      if (isSakura) {
+        const cx = size / 2;
+        const cy = size / 2 + floatY;
+        const sakuraGlow = ctx.createRadialGradient(cx, cy, 4, cx, cy, isLoading ? 120 : 102);
+        sakuraGlow.addColorStop(0, `rgba(251, 207, 232, ${0.32 * pulse + 0.12})`);
+        sakuraGlow.addColorStop(0.5, `rgba(244, 114, 182, ${0.18 * pulse + 0.06})`);
+        sakuraGlow.addColorStop(1, 'rgba(42, 27, 56, 0)');
+        ctx.fillStyle = sakuraGlow;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 120, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Swirling golden-rose stardust vortex rings
+        [
+          { tiltX: 1.24, tiltY: time * 0.35 * speedMult * 0.5, r: 96, color: 'rgba(253, 230, 138, 0.35)' },
+          { tiltX: 1.12, tiltY: -time * 0.25 * speedMult * 0.5, r: 112, color: 'rgba(249, 168, 212, 0.28)' },
+        ].forEach((ring) => {
+          ctx.beginPath();
+          for (let i = 0; i <= 64; i++) {
+            const a = (i / 64) * Math.PI * 2;
+            const pt = project(
+              [Math.cos(a), 0, Math.sin(a)],
+              ring.tiltX + mouseRef.current.y * 0.24,
+              ring.tiltY + mouseRef.current.x * 0.24,
+              ring.r,
+              floatY
+            );
+            if (i === 0) ctx.moveTo(pt.x, pt.y);
+            else ctx.lineTo(pt.x, pt.y);
+          }
+          ctx.strokeStyle = ring.color;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        });
+
+        // 3D orbiting & tumbling sakura petals + golden sparkles
+        particles.forEach((pt, idx) => {
+          const theta = pt.theta + time * pt.speed * 58 * speedMult * 0.14;
+          const x = pt.radius * Math.cos(pt.phi * 0.55) * Math.cos(theta);
+          const y = pt.radius * Math.sin(pt.phi * 0.55) * 0.7;
+          const z = pt.radius * Math.cos(pt.phi * 0.55) * Math.sin(theta);
+          const projected = project([x, y, z], 0.35 + mouseRef.current.y * 0.3, curAy * 0.45, 72, floatY);
+          const alpha = Math.max(0.28, Math.min(0.95, 0.7 - projected.z * 0.25));
+
+          if (idx % 3 === 0) {
+            // Golden stardust particle
+            ctx.beginPath();
+            ctx.arc(projected.x, projected.y, pt.size * 0.95 * projected.p, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(254, 240, 138, ${alpha})`;
+            ctx.fill();
+          } else {
+            // Tumbling sakura petal
+            ctx.save();
+            ctx.translate(projected.x, projected.y);
+            ctx.rotate(theta * 1.4 + idx);
+            const pw = (4.8 + (idx % 3)) * projected.p;
+            const ph = pw * 0.58;
+            ctx.beginPath();
+            ctx.moveTo(-pw, 0);
+            ctx.quadraticCurveTo(0, -ph * 1.4, pw, 0);
+            ctx.quadraticCurveTo(0, ph * 1.4, -pw, 0);
+            ctx.fillStyle = idx % 2 === 0
+              ? `rgba(251, 207, 232, ${alpha})`
+              : `rgba(244, 114, 182, ${alpha * 0.92})`;
+            ctx.fill();
+            ctx.restore();
+          }
+        });
+
+        rafId = requestAnimationFrame(render);
+        return;
+      }
 
       // Volumetric core halo + caustic floor reflection in Frost mode
       const cx = size / 2;

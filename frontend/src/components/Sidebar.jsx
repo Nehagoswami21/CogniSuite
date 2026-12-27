@@ -9,6 +9,7 @@ import {
   Sparkles,
   Sun,
   Moon,
+  Flower2,
   PanelLeftClose,
   PanelLeftOpen,
 } from 'lucide-react';
@@ -25,7 +26,16 @@ const resetTilt = (e) => {
   e.currentTarget.style.transform = 'perspective(800px) rotateX(0deg) rotateY(0deg) translateZ(0px)';
 };
 
+const THEME_CYCLE = { dark: 'frost', frost: 'sakura', sakura: 'dark' };
+const THEME_META = {
+  dark: { label: 'Obsidian', next: 'Frost Crystal', Icon: Moon },
+  frost: { label: 'Frost', next: 'Sakura Twilight', Icon: Sun },
+  sakura: { label: 'Sakura', next: 'Dark Obsidian', Icon: Flower2 },
+};
+
 const Sidebar = ({ activeTab, setActiveTab, collapsed, setCollapsed, theme, setTheme, backendStatus }) => {
+  const currentTheme = THEME_META[theme] || THEME_META.dark;
+  const ThemeIcon = currentTheme.Icon;
   const menuItems = [
     { id: 'data-generator', label: 'Data Generator', icon: Database },
     { id: 'doc-inspector', label: 'Doc Inspector', icon: FileText },
@@ -51,10 +61,12 @@ const Sidebar = ({ activeTab, setActiveTab, collapsed, setCollapsed, theme, setT
                 style={{
                   background: theme === 'frost'
                     ? 'linear-gradient(135deg, #2563eb 0%, #38bdf8 100%)'
-                    : 'linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)',
+                    : theme === 'sakura'
+                      ? 'linear-gradient(135deg, #fb7185 0%, #db2777 100%)'
+                      : 'linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)',
                 }}
               >
-                <Sparkles size={13} />
+                {theme === 'sakura' ? <Flower2 size={13} /> : <Sparkles size={13} />}
               </div>
               <span className="text-sm font-semibold tracking-tight" style={{ color: 'var(--text-primary)' }}>
                 CogniSuite
@@ -105,13 +117,13 @@ const Sidebar = ({ activeTab, setActiveTab, collapsed, setCollapsed, theme, setT
           </div>
           {!collapsed && (
             <button
-              onClick={() => setTheme(theme === 'frost' ? 'dark' : 'frost')}
-              title={theme === 'frost' ? 'Switch to Dark Obsidian' : 'Switch to Frost Crystal'}
+              onClick={() => setTheme(THEME_CYCLE[theme] || 'frost')}
+              title={`Theme: ${currentTheme.label} (click for ${currentTheme.next})`}
               className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border text-[11px] font-medium transition hover:opacity-85"
               style={{ color: 'var(--text-secondary)', backgroundColor: 'var(--bg-hover)', borderColor: 'var(--border-glass)' }}
             >
-              {theme === 'frost' ? <Moon size={12} /> : <Sun size={12} />}
-              <span>{theme === 'frost' ? 'Obsidian' : 'Frost'}</span>
+              <ThemeIcon size={12} />
+              <span>{currentTheme.label}</span>
             </button>
           )}
         </div>

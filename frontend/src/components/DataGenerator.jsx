@@ -29,7 +29,7 @@ const COUNTS = [10, 25, 50, 100];
 const FORMATS = [
   { id: 'json', label: 'JSON' },
   { id: 'csv', label: 'CSV' },
-  { id: 'sql', label: 'SQL Insert' },
+  { id: 'sql', label: 'SQL' },
 ];
 
 const DataGenerator = () => {
@@ -140,8 +140,8 @@ const DataGenerator = () => {
     <div className="grid gap-6 lg:grid-cols-12 items-start">
       {/* Left Config Panel (~38%) */}
       <div
-        className="lg:col-span-5 rounded-2xl border p-5 shadow-sm space-y-5"
-        style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-color)' }}
+        className="lg:col-span-5 rounded-2xl border p-5 space-y-4"
+        style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-color)', boxShadow: 'var(--card-shadow)' }}
       >
         {/* Quick Presets */}
         <div>
@@ -182,18 +182,18 @@ const DataGenerator = () => {
         </div>
 
         {/* Record Count & Format */}
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="space-y-4">
           <div>
             <label className="block text-xs font-semibold uppercase tracking-wider mb-2" style={{ color: 'var(--text-muted)' }}>
               Records
             </label>
-            <div className="flex flex-wrap items-center gap-1.5">
+            <div className="flex flex-nowrap items-center gap-1.5">
               {COUNTS.map((c) => (
                 <button
                   key={c}
                   type="button"
                   onClick={() => setRecordCount(c)}
-                  className="rounded-lg border px-2.5 py-1 text-xs font-semibold transition"
+                  className="rounded-lg border px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition"
                   style={
                     recordCount === c
                       ? { backgroundColor: 'var(--accent)', borderColor: 'var(--accent)', color: '#fff' }
@@ -209,7 +209,7 @@ const DataGenerator = () => {
                 onChange={(e) => setRecordCount(Math.max(1, Math.min(1000, parseInt(e.target.value) || 1)))}
                 min="1"
                 max="1000"
-                className="w-16 rounded-lg border px-2 py-1 text-xs font-semibold outline-none"
+                className="w-16 rounded-lg border px-2.5 py-1.5 text-xs font-semibold font-mono outline-none"
                 style={{ backgroundColor: 'var(--bg-app)', borderColor: 'var(--border-color)', color: 'var(--text-primary)' }}
               />
             </div>
@@ -219,13 +219,13 @@ const DataGenerator = () => {
             <label className="block text-xs font-semibold uppercase tracking-wider mb-2" style={{ color: 'var(--text-muted)' }}>
               Output Format
             </label>
-            <div className="flex gap-1.5">
+            <div className="grid grid-cols-3 gap-1.5">
               {FORMATS.map((f) => (
                 <button
                   key={f.id}
                   type="button"
                   onClick={() => setFormat(f.id)}
-                  className="flex-1 rounded-lg border px-2 py-1.5 text-xs font-semibold transition"
+                  className="h-8 rounded-lg border px-2 text-xs font-semibold whitespace-nowrap transition flex items-center justify-center"
                   style={
                     format === f.id
                       ? { backgroundColor: 'var(--accent)', borderColor: 'var(--accent)', color: '#fff' }
@@ -321,8 +321,8 @@ const DataGenerator = () => {
 
       {/* Right Output & Preview Panel (~62%) */}
       <div
-        className="lg:col-span-7 rounded-2xl border shadow-sm overflow-hidden flex flex-col min-h-[480px]"
-        style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-color)' }}
+        className="lg:col-span-7 rounded-2xl border overflow-hidden flex flex-col"
+        style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-color)', boxShadow: 'var(--card-shadow)' }}
       >
         <div
           className="flex flex-wrap items-center justify-between gap-3 border-b px-5 py-3.5"
@@ -381,18 +381,30 @@ const DataGenerator = () => {
 
         <div className="flex-1 overflow-auto p-5">
           {!generatedData ? (
-            <div className="h-full flex flex-col items-center justify-center text-center py-12">
-              <div className="h-12 w-12 rounded-2xl flex items-center justify-center mb-3" style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent)' }}>
-                <Database size={22} strokeWidth={1.75} />
-              </div>
-              <p className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>Your structured dataset will appear here</p>
-              <p className="text-xs mt-1 max-w-xs" style={{ color: 'var(--text-muted)' }}>
-                Pick a preset or describe your schema on the left, then click Generate Dataset.
-              </p>
-              <div className="mt-6 w-full max-w-md space-y-2 opacity-40">
-                <div className="h-7 rounded-lg" style={{ backgroundColor: 'var(--bg-subtle)' }} />
-                <div className="h-7 rounded-lg" style={{ backgroundColor: 'var(--bg-subtle)' }} />
-                <div className="h-7 rounded-lg" style={{ backgroundColor: 'var(--bg-subtle)' }} />
+            <div className="relative rounded-xl border overflow-hidden" style={{ borderColor: 'var(--border-color)' }}>
+              <table className="w-full text-left text-xs opacity-45 select-none">
+                <thead className="border-b" style={{ backgroundColor: 'var(--bg-subtle)', borderColor: 'var(--border-color)' }}>
+                  <tr>
+                    <th className="px-3.5 py-2.5 font-semibold uppercase tracking-wider font-mono">id</th>
+                    <th className="px-3.5 py-2.5 font-semibold uppercase tracking-wider">name</th>
+                    <th className="px-3.5 py-2.5 font-semibold uppercase tracking-wider">email</th>
+                    <th className="px-3.5 py-2.5 font-semibold uppercase tracking-wider">status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y font-mono" style={{ borderColor: 'var(--border-color)' }}>
+                  <tr><td className="px-3.5 py-3">usr_01</td><td className="px-3.5 py-3 font-sans">Aarav Sharma</td><td className="px-3.5 py-3">aarav@example.com</td><td className="px-3.5 py-3">active</td></tr>
+                  <tr><td className="px-3.5 py-3">usr_02</td><td className="px-3.5 py-3 font-sans">Mei Takahashi</td><td className="px-3.5 py-3">mei.t@example.jp</td><td className="px-3.5 py-3">active</td></tr>
+                  <tr><td className="px-3.5 py-3">usr_03</td><td className="px-3.5 py-3 font-sans">Liam Patel</td><td className="px-3.5 py-3">liam.p@example.io</td><td className="px-3.5 py-3">pending</td></tr>
+                </tbody>
+              </table>
+              <div className="absolute inset-0 flex items-center justify-center backdrop-blur-[1px]">
+                <div
+                  className="inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold shadow-sm"
+                  style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-color)', color: 'var(--text-primary)' }}
+                >
+                  <Database size={14} style={{ color: 'var(--accent)' }} />
+                  Pick a preset or click Generate to populate live data
+                </div>
               </div>
             </div>
           ) : viewMode === 'table' && tableHeaders.length > 0 ? (

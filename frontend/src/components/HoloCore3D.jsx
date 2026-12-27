@@ -120,19 +120,34 @@ const HoloCore3D = ({ loading = false, theme = 'dark' }) => {
 
       ctx.clearRect(0, 0, size, size);
 
-      // Volumetric core halo
+      // Volumetric core halo + caustic floor reflection in Frost mode
       const cx = size / 2;
       const cy = size / 2 + floatY;
+      if (!isDark) {
+        ctx.save();
+        ctx.translate(cx, size / 2 + 88);
+        ctx.scale(1, 0.24);
+        const caustic = ctx.createRadialGradient(0, 0, 4, 0, 0, 90);
+        caustic.addColorStop(0, `rgba(125, 211, 252, ${0.5 + 0.2 * pulse})`);
+        caustic.addColorStop(0.55, `rgba(56, 189, 248, ${0.22 + 0.1 * pulse})`);
+        caustic.addColorStop(1, 'rgba(2, 132, 199, 0)');
+        ctx.fillStyle = caustic;
+        ctx.beginPath();
+        ctx.arc(0, 0, 90, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
       const glow = ctx.createRadialGradient(cx, cy, 4, cx, cy, isLoading ? 112 : 94);
       if (isDark) {
         glow.addColorStop(0, `rgba(129, 140, 248, ${0.42 * pulse + 0.12})`);
         glow.addColorStop(0.5, `rgba(56, 189, 248, ${0.18 * pulse + 0.04})`);
         glow.addColorStop(1, 'rgba(15, 23, 42, 0)');
       } else {
-        glow.addColorStop(0, `rgba(255, 255, 255, ${0.65 * pulse + 0.25})`);
-        glow.addColorStop(0.45, `rgba(56, 189, 248, ${0.38 * pulse + 0.12})`);
-        glow.addColorStop(0.78, `rgba(37, 99, 235, ${0.14 * pulse + 0.04})`);
-        glow.addColorStop(1, 'rgba(234, 244, 255, 0)');
+        glow.addColorStop(0, `rgba(255, 255, 255, ${0.45 * pulse + 0.2})`);
+        glow.addColorStop(0.45, `rgba(56, 189, 248, ${0.35 * pulse + 0.12})`);
+        glow.addColorStop(0.8, `rgba(2, 132, 199, ${0.14 * pulse + 0.04})`);
+        glow.addColorStop(1, 'rgba(2, 132, 199, 0)');
       }
       ctx.fillStyle = glow;
       ctx.beginPath();
@@ -145,13 +160,13 @@ const HoloCore3D = ({ loading = false, theme = 'dark' }) => {
           tiltX: 1.18,
           tiltY: time * 0.4,
           r: 92,
-          color: isDark ? 'rgba(138, 180, 248, 0.28)' : 'rgba(37, 99, 235, 0.34)',
+          color: isDark ? 'rgba(138, 180, 248, 0.28)' : 'rgba(255, 255, 255, 0.45)',
         },
         {
           tiltX: -0.95,
           tiltY: -time * 0.32,
           r: 106,
-          color: isDark ? 'rgba(167, 139, 250, 0.22)' : 'rgba(56, 189, 248, 0.42)',
+          color: isDark ? 'rgba(167, 139, 250, 0.22)' : 'rgba(125, 211, 252, 0.5)',
         },
       ].forEach((ring) => {
         ctx.beginPath();
@@ -175,7 +190,7 @@ const HoloCore3D = ({ loading = false, theme = 'dark' }) => {
       const scale = 64;
       const projVerts = verts.map((v) => project(v, curAx, curAy, scale, floatY));
 
-      // Depth-sorted translucent ice/crystal glass faces
+      // Depth-sorted translucent crystal faces
       const sortedFaces = faces
         .map((f) => {
           const avgZ = (projVerts[f[0]].z + projVerts[f[1]].z + projVerts[f[2]].z) / 3;
@@ -196,15 +211,20 @@ const HoloCore3D = ({ loading = false, theme = 'dark' }) => {
         if (isDark) {
           ctx.fillStyle = `rgba(129, 140, 248, ${depthAlpha + (isLoading ? 0.08 : 0)})`;
         } else {
-          ctx.fillStyle =
-            idx % 2 === 0
-              ? `rgba(56, 189, 248, ${depthAlpha + 0.06 + (isLoading ? 0.08 : 0)})`
-              : `rgba(255, 255, 255, ${depthAlpha + 0.14})`;
+          // Swarovski faceted crystal shading (electric cyan, deep cobalt, and specular white flashes)
+          const sheen = Math.sin(time * 2.4 + idx * 0.9);
+          if (avgZ < -0.25 && sheen > 0.65) {
+            ctx.fillStyle = `rgba(255, 255, 255, ${0.42 + 0.33 * sheen})`;
+          } else if (idx % 2 === 0) {
+            ctx.fillStyle = `rgba(125, 211, 252, ${0.24 + (isLoading ? 0.12 : 0.11)})`;
+          } else {
+            ctx.fillStyle = `rgba(2, 132, 199, ${0.32 + (isLoading ? 0.12 : 0.13)})`;
+          }
         }
         ctx.fill();
       });
 
-      // Sapphire / Holographic wireframe edges
+      // Crisp glowing white-cyan wireframe edges in Frost mode
       edges.forEach(([u, v]) => {
         const pu = projVerts[u];
         const pv = projVerts[v];
@@ -215,25 +235,39 @@ const HoloCore3D = ({ loading = false, theme = 'dark' }) => {
         ctx.lineTo(pv.x, pv.y);
         ctx.strokeStyle = isDark
           ? `rgba(165, 180, 252, ${alpha})`
-          : `rgba(37, 99, 235, ${alpha})`;
+          : avgZ < 0
+            ? `rgba(255, 255, 255, ${Math.min(0.95, alpha + 0.2)})`
+            : `rgba(125, 211, 252, ${alpha})`;
         ctx.lineWidth = avgZ < 0 ? 1.5 : 0.9;
         ctx.stroke();
       });
 
-      // Silver-white / Glowing vertices
-      projVerts.forEach((pv) => {
+      // Vertices + 4-point starlight sparkle glints on 3 vertices in Frost mode
+      projVerts.forEach((pv, vIdx) => {
         const alpha = Math.max(0.3, Math.min(1, 0.78 - pv.z * 0.32));
         ctx.beginPath();
         ctx.arc(pv.x, pv.y, pv.z < 0 ? 2.4 : 1.5, 0, Math.PI * 2);
         ctx.fillStyle = isDark
           ? `rgba(199, 210, 254, ${alpha})`
-          : pv.z < 0
-            ? `rgba(255, 255, 255, ${alpha})`
-            : `rgba(37, 99, 235, ${alpha * 0.85})`;
+          : `rgba(255, 255, 255, ${alpha})`;
         ctx.fill();
+
+        if (!isDark && (vIdx === 1 || vIdx === 5 || vIdx === 9) && pv.z < 0.1) {
+          const glint = 0.45 + 0.55 * Math.abs(Math.sin(time * 2.8 + vIdx * 1.7));
+          const r = 6.5 * glint;
+          ctx.save();
+          ctx.translate(pv.x, pv.y);
+          ctx.strokeStyle = `rgba(255, 255, 255, ${0.85 * glint})`;
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(-r, 0); ctx.lineTo(r, 0);
+          ctx.moveTo(0, -r); ctx.lineTo(0, r);
+          ctx.stroke();
+          ctx.restore();
+        }
       });
 
-      // Orbiting data particles (glacier blue, sapphire, silver-white)
+      // Orbiting data particles
       particles.forEach((pt, idx) => {
         const theta = pt.theta + time * pt.speed * 60 * speedMult * 0.12;
         const x = pt.radius * Math.cos(pt.phi) * Math.cos(theta);
@@ -247,11 +281,9 @@ const HoloCore3D = ({ loading = false, theme = 'dark' }) => {
           ctx.fillStyle = idx % 3 === 0 ? `rgba(56, 189, 248, ${alpha})` : `rgba(196, 181, 253, ${alpha})`;
         } else {
           ctx.fillStyle =
-            idx % 3 === 0
+            idx % 2 === 0
               ? `rgba(255, 255, 255, ${alpha})`
-              : idx % 3 === 1
-                ? `rgba(56, 189, 248, ${alpha})`
-                : `rgba(37, 99, 235, ${alpha * 0.85})`;
+              : `rgba(125, 211, 252, ${alpha})`;
         }
         ctx.fill();
       });

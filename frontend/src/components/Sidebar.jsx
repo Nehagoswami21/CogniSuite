@@ -46,7 +46,14 @@ const Sidebar = ({ activeTab, setActiveTab, collapsed, setCollapsed, theme, setT
         >
           {!collapsed && (
             <div className="flex items-center gap-2">
-              <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-violet-500 text-white shadow-sm">
+              <div
+                className="flex h-6 w-6 items-center justify-center rounded-lg text-white shadow-sm"
+                style={{
+                  background: theme === 'light'
+                    ? 'linear-gradient(135deg, #2563eb 0%, #38bdf8 100%)'
+                    : 'linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)',
+                }}
+              >
                 <Sparkles size={13} />
               </div>
               <span className="text-sm font-semibold tracking-tight" style={{ color: 'var(--text-primary)' }}>
@@ -79,7 +86,7 @@ const Sidebar = ({ activeTab, setActiveTab, collapsed, setCollapsed, theme, setT
                   isActive ? 'active-nav-beam' : 'border border-transparent'
                 }`}
                 style={{
-                  color: isActive ? 'var(--accent)' : 'var(--text-secondary)',
+                  color: isActive ? 'var(--active-text)' : 'var(--text-secondary)',
                 }}
               >
                 <Icon size={15} strokeWidth={1.75} />
@@ -99,11 +106,12 @@ const Sidebar = ({ activeTab, setActiveTab, collapsed, setCollapsed, theme, setT
           {!collapsed && (
             <button
               onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-              title={theme === 'dark' ? 'Switch to Frosted Light' : 'Switch to Obsidian Dark'}
-              className="p-1.5 rounded-lg border transition hover:opacity-85"
+              title={theme === 'dark' ? 'Switch to Frost Crystal' : 'Switch to Dark Obsidian'}
+              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border text-[11px] font-medium transition hover:opacity-85"
               style={{ color: 'var(--text-secondary)', backgroundColor: 'var(--bg-hover)', borderColor: 'var(--border-glass)' }}
             >
-              {theme === 'dark' ? <Sun size={13} /> : <Moon size={13} />}
+              {theme === 'dark' ? <Sun size={12} /> : <Moon size={12} />}
+              <span>{theme === 'dark' ? 'Frost' : 'Obsidian'}</span>
             </button>
           )}
         </div>

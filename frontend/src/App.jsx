@@ -55,22 +55,28 @@ function App() {
 
   return (
     <div
-      className="relative flex w-screen h-screen overflow-hidden p-2.5 gap-2.5"
-      style={{ backgroundColor: 'var(--bg-obsidian)', color: 'var(--text-primary)' }}
+      className="theme-transition relative flex w-screen h-screen overflow-hidden p-2.5 gap-2.5"
+      style={{ background: 'var(--bg-obsidian)', color: 'var(--text-primary)' }}
     >
       {/* Volumetric Aurora Lighting */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden z-0">
         <div
-          className="aurora-blob-1 absolute -top-28 left-1/4 h-[440px] w-[440px] rounded-full blur-[110px]"
-          style={{ background: theme === 'dark' ? 'rgba(79, 70, 229, 0.24)' : 'rgba(99, 102, 241, 0.22)' }}
+          className="aurora-blob-1 absolute -top-28 left-1/4 h-[460px] w-[460px] rounded-full blur-[110px]"
+          style={{
+            background: theme === 'dark' ? 'rgba(79, 70, 229, 0.24)' : 'rgba(186, 230, 253, 0.85)',
+          }}
         />
         <div
-          className="aurora-blob-2 absolute top-1/3 -right-20 h-[420px] w-[420px] rounded-full blur-[120px]"
-          style={{ background: theme === 'dark' ? 'rgba(139, 92, 246, 0.2)' : 'rgba(167, 139, 250, 0.2)' }}
+          className="aurora-blob-2 absolute top-1/3 -right-20 h-[440px] w-[440px] rounded-full blur-[120px]"
+          style={{
+            background: theme === 'dark' ? 'rgba(139, 92, 246, 0.2)' : 'rgba(224, 231, 255, 0.9)',
+          }}
         />
         <div
-          className="aurora-blob-3 absolute -bottom-28 left-1/3 h-[380px] w-[380px] rounded-full blur-[110px]"
-          style={{ background: theme === 'dark' ? 'rgba(14, 165, 233, 0.16)' : 'rgba(56, 189, 248, 0.18)' }}
+          className="aurora-blob-3 absolute -bottom-28 left-1/3 h-[400px] w-[400px] rounded-full blur-[100px]"
+          style={{
+            background: theme === 'dark' ? 'rgba(14, 165, 233, 0.16)' : 'rgba(255, 255, 255, 0.95)',
+          }}
         />
       </div>
 
@@ -87,9 +93,7 @@ function App() {
 
         <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
           {activeTab !== 'data-generator' && (
-            <header
-              className="glass-panel rounded-2xl h-12 shrink-0 px-5 mb-2.5 flex items-center justify-between"
-            >
+            <header className="glass-panel rounded-2xl h-12 shrink-0 px-5 mb-2.5 flex items-center justify-between">
               <h2 className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
                 {TAB_TITLES[activeTab] || 'CogniSuite'}
               </h2>

@@ -329,7 +329,7 @@ const DataGenerator = ({ theme = 'dark' }) => {
             <button
               onClick={generateData}
               disabled={loading || !description.trim()}
-              className="btn-shimmer shrink-0 inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-indigo-500 via-violet-500 to-indigo-600 px-4 py-2 text-xs font-semibold text-white disabled:opacity-40"
+              className="btn-shimmer shrink-0 inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold text-white disabled:opacity-40"
             >
               {loading ? <Loader2 size={14} className="animate-spin" /> : <span>Run</span>}
               {!loading && <CornerDownLeft size={12} />}
@@ -382,7 +382,8 @@ const DataGenerator = ({ theme = 'dark' }) => {
                 max="100"
                 value={recordCount}
                 onChange={(e) => setRecordCount(parseInt(e.target.value))}
-                className="w-full accent-indigo-500 cursor-pointer"
+                className="w-full cursor-pointer"
+                style={{ accentColor: 'var(--accent-solid)' }}
               />
             </div>
 
@@ -396,7 +397,11 @@ const DataGenerator = ({ theme = 'dark' }) => {
                     type="button"
                     onClick={() => setFormat(f.id)}
                     className="py-1.5 rounded-lg font-medium whitespace-nowrap transition"
-                    style={format === f.id ? { backgroundColor: 'var(--accent-soft)', color: 'var(--accent)' } : { color: 'var(--text-secondary)' }}
+                    style={
+                      format === f.id
+                        ? { background: 'var(--active-gradient)', color: 'var(--active-text)' }
+                        : { color: 'var(--text-secondary)' }
+                    }
                   >
                     {f.label}
                   </button>

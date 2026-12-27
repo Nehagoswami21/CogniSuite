@@ -22,54 +22,73 @@
   --accent-solid: #6366f1;
   --accent-text: #ffffff;
   --accent-soft: rgba(129, 140, 248, 0.18);
+  --glass-blur: blur(20px);
+  --active-gradient: rgba(99, 102, 241, 0.16);
+  --active-text: #818cf8;
+  --active-border: rgba(129, 140, 248, 0.38);
+  --active-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 0 18px -4px rgba(99, 102, 241, 0.45);
+  --run-gradient: linear-gradient(90deg, #6366f1, #8b5cf6, #4f46e5);
 }
 
 [data-theme='light'] {
-  --bg-obsidian: #eef2ff;
-  --bg-glass: rgba(255, 255, 255, 0.68);
-  --bg-glass-strong: rgba(255, 255, 255, 0.82);
-  --bg-input: rgba(248, 250, 252, 0.75);
-  --bg-hover: rgba(15, 23, 42, 0.05);
-  --bg-active-pill: rgba(79, 70, 229, 0.1);
-  --border-glass: rgba(148, 163, 184, 0.28);
-  --specular-top: rgba(255, 255, 255, 0.92);
-  --shadow-glass: 0 18px 40px -12px rgba(30, 41, 59, 0.14), 0 4px 14px -4px rgba(30, 41, 59, 0.07);
+  --bg-obsidian: linear-gradient(135deg, #eaf4ff 0%, #dceeff 50%, #f0f7ff 100%);
+  --bg-glass: rgba(255, 255, 255, 0.58);
+  --bg-glass-strong: rgba(255, 255, 255, 0.68);
+  --bg-input: rgba(255, 255, 255, 0.62);
+  --bg-hover: rgba(186, 230, 253, 0.32);
+  --bg-active-pill: linear-gradient(135deg, #2563eb 0%, #38bdf8 100%);
+  --border-glass: rgba(147, 197, 253, 0.45);
+  --specular-top: rgba(255, 255, 255, 0.85);
+  --shadow-glass: 0 8px 32px -8px rgba(30, 64, 175, 0.12), 0 2px 8px -2px rgba(30, 64, 175, 0.06);
   --text-primary: #0f172a;
   --text-secondary: #334155;
   --text-muted: #64748b;
-  --accent: #4f46e5;
-  --accent-solid: #4f46e5;
+  --accent: #2563eb;
+  --accent-solid: #2563eb;
   --accent-text: #ffffff;
-  --accent-soft: rgba(79, 70, 229, 0.12);
+  --accent-soft: rgba(56, 189, 248, 0.18);
+  --glass-blur: blur(22px) saturate(160%);
+  --active-gradient: linear-gradient(135deg, #2563eb 0%, #38bdf8 100%);
+  --active-text: #ffffff;
+  --active-border: rgba(255, 255, 255, 0.75);
+  --active-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 6px 18px -4px rgba(37, 99, 235, 0.35);
+  --run-gradient: linear-gradient(135deg, #2563eb 0%, #38bdf8 100%);
 }
 
 body {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  background-color: var(--bg-obsidian);
+  background: var(--bg-obsidian);
   color: var(--text-primary);
   margin: 0;
   overflow: hidden;
+  transition: background 0.4s ease, color 0.4s ease;
 }
 
 .font-mono {
   font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 }
 
+.theme-transition {
+  transition: background 0.4s ease, background-color 0.4s ease, border-color 0.4s ease, color 0.4s ease, box-shadow 0.4s ease;
+}
+
 /* Spatial frosted-glass panels */
 .glass-panel {
   background: var(--bg-glass);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   border: 1px solid var(--border-glass);
-  box-shadow: inset 0 1px 0 var(--specular-top), var(--shadow-glass);
+  box-shadow: inset 1px 1px 0 var(--specular-top), var(--shadow-glass);
+  transition: background 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
 }
 
 .glass-composer {
   background: var(--bg-glass-strong);
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   border: 1px solid var(--border-glass);
-  box-shadow: inset 0 1px 0 var(--specular-top), 0 16px 38px -10px rgba(0, 0, 0, 0.45);
+  box-shadow: inset 1px 1px 0 var(--specular-top), var(--shadow-glass);
+  transition: background 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
 }
 
 /* Volumetric drifting aurora light blobs */
@@ -91,16 +110,19 @@ body {
 .aurora-blob-1 {
   animation: auroraDrift1 16s ease-in-out infinite;
   will-change: transform;
+  transition: background 0.4s ease;
 }
 
 .aurora-blob-2 {
   animation: auroraDrift2 20s ease-in-out infinite;
   will-change: transform;
+  transition: background 0.4s ease;
 }
 
 .aurora-blob-3 {
   animation: auroraDrift3 18s ease-in-out infinite;
   will-change: transform;
+  transition: background 0.4s ease;
 }
 
 /* Shimmer Run button */
@@ -112,8 +134,9 @@ body {
 .btn-shimmer {
   position: relative;
   overflow: hidden;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 6px 18px -4px rgba(99, 102, 241, 0.55);
-  transition: transform 0.14s ease, box-shadow 0.14s ease, opacity 0.15s ease;
+  background: var(--run-gradient);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38), 0 6px 20px -4px rgba(37, 99, 235, 0.45);
+  transition: transform 0.14s ease, box-shadow 0.14s ease, opacity 0.15s ease, background 0.4s ease;
 }
 
 .btn-shimmer::after {
@@ -123,26 +146,30 @@ body {
   left: 0;
   width: 45%;
   height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.32), transparent);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.36), transparent);
   animation: shimmerSweep 2.8s infinite ease-in-out;
+}
+
+.btn-shimmer:hover::after {
+  animation-duration: 1.4s;
 }
 
 .btn-shimmer:active:not(:disabled) {
   transform: translateY(1px) scale(0.98);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 2px 8px -2px rgba(99, 102, 241, 0.5);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 2px 8px -2px rgba(37, 99, 235, 0.45);
 }
 
 /* Active sidebar tool subtle glowing beam */
 @keyframes beamPulse {
-  0%, 100% { opacity: 0.7; }
+  0%, 100% { opacity: 0.92; }
   50% { opacity: 1; }
 }
 
 .active-nav-beam {
   position: relative;
-  background: var(--bg-active-pill);
-  border: 1px solid rgba(129, 140, 248, 0.38);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 0 18px -4px rgba(99, 102, 241, 0.45);
+  background: var(--active-gradient);
+  border: 1px solid var(--active-border);
+  box-shadow: var(--active-shadow);
   animation: beamPulse 3s ease-in-out infinite;
 }
 
@@ -164,7 +191,7 @@ body {
 
 /* Subtle 3D tilt helper */
 .tilt-3d {
-  transition: transform 0.16s ease-out, background-color 0.15s ease;
+  transition: transform 0.16s ease-out, background 0.4s ease, border-color 0.4s ease, color 0.4s ease;
   transform-style: preserve-3d;
   will-change: transform;
 }

@@ -154,21 +154,21 @@ const HoloCore3D = ({ loading = false, theme = 'dark' }) => {
       ctx.arc(cx, cy, 114, 0, Math.PI * 2);
       ctx.fill();
 
-      // Orbiting 3D rings
+      // Orbiting 3D stardust rings
       [
         {
           tiltX: 1.18,
           tiltY: time * 0.4,
-          r: 92,
-          color: isDark ? 'rgba(138, 180, 248, 0.28)' : 'rgba(255, 255, 255, 0.45)',
+          r: 96,
+          color: isDark ? 'rgba(138, 180, 248, 0.28)' : 'rgba(255, 255, 255, 0.55)',
         },
         {
           tiltX: -0.95,
           tiltY: -time * 0.32,
-          r: 106,
-          color: isDark ? 'rgba(167, 139, 250, 0.22)' : 'rgba(125, 211, 252, 0.5)',
+          r: 110,
+          color: isDark ? 'rgba(167, 139, 250, 0.22)' : 'rgba(125, 211, 252, 0.55)',
         },
-      ].forEach((ring) => {
+      ].forEach((ring, rIdx) => {
         ctx.beginPath();
         for (let i = 0; i <= 64; i++) {
           const a = (i / 64) * Math.PI * 2;
@@ -183,12 +183,31 @@ const HoloCore3D = ({ loading = false, theme = 'dark' }) => {
           else ctx.lineTo(pt.x, pt.y);
         }
         ctx.strokeStyle = ring.color;
-        ctx.lineWidth = isDark ? 1 : 1.15;
+        ctx.lineWidth = isDark ? 1 : 1.1;
         ctx.stroke();
+
+        // Stardust dots along ring in Frost mode
+        if (!isDark && rIdx === 0) {
+          for (let d = 0; d < 28; d++) {
+            const a = (d / 28) * Math.PI * 2 + time * 0.25;
+            const dp = project(
+              [Math.cos(a), 0, Math.sin(a)],
+              ring.tiltX + mouseRef.current.y * 0.25,
+              ring.tiltY + mouseRef.current.x * 0.25,
+              ring.r + ((d % 3) - 1) * 3,
+              floatY
+            );
+            ctx.beginPath();
+            ctx.arc(dp.x, dp.y, (d % 2 === 0 ? 1.4 : 0.9) * dp.p, 0, Math.PI * 2);
+            ctx.fillStyle = d % 3 === 0 ? 'rgba(255,255,255,0.85)' : 'rgba(186,230,253,0.7)';
+            ctx.fill();
+          }
+        }
       });
 
-      const scale = 64;
+      const scale = 68;
       const projVerts = verts.map((v) => project(v, curAx, curAy, scale, floatY));
+      const innerProj = !isDark ? verts.map((v) => project(v, curAx + 0.4, curAy - 0.3, scale * 0.56, floatY)) : null;
 
       // Depth-sorted translucent crystal faces
       const sortedFaces = faces
@@ -211,18 +230,34 @@ const HoloCore3D = ({ loading = false, theme = 'dark' }) => {
         if (isDark) {
           ctx.fillStyle = `rgba(129, 140, 248, ${depthAlpha + (isLoading ? 0.08 : 0)})`;
         } else {
-          // Swarovski faceted crystal shading (electric cyan, deep cobalt, and specular white flashes)
+          // Prismatic Swarovski crystal facets (cyan, cobalt, ice-white specular, subtle prism violet glint)
           const sheen = Math.sin(time * 2.4 + idx * 0.9);
-          if (avgZ < -0.25 && sheen > 0.65) {
-            ctx.fillStyle = `rgba(255, 255, 255, ${0.42 + 0.33 * sheen})`;
+          if (avgZ < -0.25 && sheen > 0.6) {
+            ctx.fillStyle = `rgba(255, 255, 255, ${0.48 + 0.3 * sheen})`;
+          } else if (idx % 5 === 0) {
+            ctx.fillStyle = `rgba(232, 121, 249, ${0.14 + (isLoading ? 0.08 : 0.04)})`;
           } else if (idx % 2 === 0) {
-            ctx.fillStyle = `rgba(125, 211, 252, ${0.24 + (isLoading ? 0.12 : 0.11)})`;
+            ctx.fillStyle = `rgba(125, 211, 252, ${0.26 + (isLoading ? 0.12 : 0.12)})`;
           } else {
-            ctx.fillStyle = `rgba(2, 132, 199, ${0.32 + (isLoading ? 0.12 : 0.13)})`;
+            ctx.fillStyle = `rgba(2, 132, 199, ${0.34 + (isLoading ? 0.12 : 0.14)})`;
           }
         }
         ctx.fill();
       });
+
+      // Inner crystal facet lattice in Frost mode for diamond depth
+      if (!isDark && innerProj) {
+        edges.forEach(([u, v]) => {
+          const pu = innerProj[u];
+          const pv = innerProj[v];
+          ctx.beginPath();
+          ctx.moveTo(pu.x, pu.y);
+          ctx.lineTo(pv.x, pv.y);
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+          ctx.lineWidth = 0.7;
+          ctx.stroke();
+        });
+      }
 
       // Crisp glowing white-cyan wireframe edges in Frost mode
       edges.forEach(([u, v]) => {
@@ -236,9 +271,9 @@ const HoloCore3D = ({ loading = false, theme = 'dark' }) => {
         ctx.strokeStyle = isDark
           ? `rgba(165, 180, 252, ${alpha})`
           : avgZ < 0
-            ? `rgba(255, 255, 255, ${Math.min(0.95, alpha + 0.2)})`
+            ? `rgba(255, 255, 255, ${Math.min(0.98, alpha + 0.24)})`
             : `rgba(125, 211, 252, ${alpha})`;
-        ctx.lineWidth = avgZ < 0 ? 1.5 : 0.9;
+        ctx.lineWidth = avgZ < 0 ? 1.55 : 0.9;
         ctx.stroke();
       });
 
@@ -252,13 +287,13 @@ const HoloCore3D = ({ loading = false, theme = 'dark' }) => {
           : `rgba(255, 255, 255, ${alpha})`;
         ctx.fill();
 
-        if (!isDark && (vIdx === 1 || vIdx === 5 || vIdx === 9) && pv.z < 0.1) {
-          const glint = 0.45 + 0.55 * Math.abs(Math.sin(time * 2.8 + vIdx * 1.7));
-          const r = 6.5 * glint;
+        if (!isDark && (vIdx === 1 || vIdx === 5 || vIdx === 9) && pv.z < 0.15) {
+          const glint = 0.5 + 0.5 * Math.abs(Math.sin(time * 2.8 + vIdx * 1.7));
+          const r = 8 * glint;
           ctx.save();
           ctx.translate(pv.x, pv.y);
-          ctx.strokeStyle = `rgba(255, 255, 255, ${0.85 * glint})`;
-          ctx.lineWidth = 1.2;
+          ctx.strokeStyle = `rgba(255, 255, 255, ${0.9 * glint})`;
+          ctx.lineWidth = 1.3;
           ctx.beginPath();
           ctx.moveTo(-r, 0); ctx.lineTo(r, 0);
           ctx.moveTo(0, -r); ctx.lineTo(0, r);

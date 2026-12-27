@@ -290,7 +290,7 @@ const DataGenerator = ({ theme = 'dark' }) => {
 
         {/* Bottom Floating Frosted-Glass Composer */}
         <div className="shrink-0 pb-1">
-          <div className="flex flex-wrap gap-1.5 mb-2 px-1">
+          <div className="flex flex-wrap justify-center gap-2 mb-2.5 px-1">
             {PRESETS.map((p) => (
               <button
                 key={p.label}

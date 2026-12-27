@@ -81,31 +81,38 @@ function App() {
           </>
         ) : (
           <>
-            {/* Luminous Caustic Beams & Cyan Refraction Flares */}
+            {/* Diagonal Sunbeam Refraction Rays */}
             <div
-              className="aurora-blob-1 absolute -top-32 left-1/4 h-[520px] w-[260px] rotate-12 rounded-full blur-[90px]"
-              style={{ background: 'linear-gradient(180deg, rgba(255,255,255,0.34), rgba(56,189,248,0.18), transparent)' }}
+              className="aurora-blob-1 absolute -top-40 right-1/4 h-[760px] w-[180px] -rotate-[32deg] blur-[60px]"
+              style={{ background: 'linear-gradient(180deg, rgba(255,255,255,0.32), rgba(125,211,252,0.16), transparent)' }}
             />
             <div
-              className="aurora-blob-2 absolute top-1/4 right-1/4 h-[440px] w-[440px] rounded-full blur-[110px]"
-              style={{ background: 'rgba(125, 211, 252, 0.32)' }}
+              className="aurora-blob-2 absolute -top-24 right-[12%] h-[680px] w-[130px] -rotate-[32deg] blur-[55px]"
+              style={{ background: 'linear-gradient(180deg, rgba(224,242,254,0.28), rgba(56,189,248,0.12), transparent)' }}
+            />
+            {/* Ambient Cyan Center Glow & Bottom Frost Mist */}
+            <div
+              className="aurora-blob-3 absolute top-1/3 left-1/2 -translate-x-1/2 h-[420px] w-[520px] rounded-full blur-[110px]"
+              style={{ background: 'rgba(125, 211, 252, 0.28)' }}
             />
             <div
-              className="aurora-blob-3 absolute -bottom-24 left-1/3 h-[380px] w-[380px] rounded-full blur-[100px]"
-              style={{ background: 'rgba(14, 165, 233, 0.28)' }}
+              className="absolute -bottom-24 inset-x-0 h-56 blur-[75px]"
+              style={{ background: 'linear-gradient(0deg, rgba(186,230,253,0.32), transparent)' }}
             />
-            {/* Twinkling Starlight Particles */}
+            {/* Twinkling Starlight Dust */}
             {[
-              { top: '14%', left: '22%', delay: '0s' },
-              { top: '28%', left: '72%', delay: '1.1s' },
-              { top: '62%', left: '34%', delay: '2.2s' },
-              { top: '76%', left: '66%', delay: '0.7s' },
-              { top: '42%', left: '54%', delay: '1.7s' },
-              { top: '19%', left: '84%', delay: '2.9s' },
+              { top: '12%', left: '18%', delay: '0s' },
+              { top: '24%', left: '74%', delay: '1.1s' },
+              { top: '38%', left: '44%', delay: '0.5s' },
+              { top: '52%', left: '62%', delay: '2.2s' },
+              { top: '68%', left: '28%', delay: '0.7s' },
+              { top: '78%', left: '70%', delay: '1.7s' },
+              { top: '18%', left: '88%', delay: '2.9s' },
+              { top: '84%', left: '14%', delay: '1.4s' },
             ].map((s, idx) => (
               <span
                 key={idx}
-                className="frost-star absolute h-1.5 w-1.5 rounded-full bg-white shadow-[0_0_10px_2px_rgba(255,255,255,0.9)]"
+                className="frost-star absolute h-1.5 w-1.5 rounded-full bg-white shadow-[0_0_12px_2px_rgba(255,255,255,0.95)]"
                 style={{ top: s.top, left: s.left, animationDelay: s.delay }}
               />
             ))}

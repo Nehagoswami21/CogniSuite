@@ -149,33 +149,10 @@ const DataGenerator = ({ theme = 'dark' }) => {
       {/* Center Main Workspace */}
       <div className="flex-1 flex flex-col min-w-0 h-full gap-2.5">
         {/* Floating Glass Top Header */}
-        <header className="glass-panel rounded-2xl h-12 shrink-0 px-3.5 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <h2 className="text-sm font-semibold tracking-tight whitespace-nowrap" style={{ color: 'var(--text-primary)' }}>
-              Data Generator
-            </h2>
-            {generatedData && (
-              <div
-                className="flex items-center shrink-0 rounded-lg border p-0.5"
-                style={{ borderColor: 'var(--border-glass)', backgroundColor: 'var(--bg-input)' }}
-              >
-                <button
-                  onClick={() => setViewMode('table')}
-                  className="flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium whitespace-nowrap transition"
-                  style={viewMode === 'table' ? { backgroundColor: 'var(--accent-soft)', color: 'var(--accent)' } : { color: 'var(--text-muted)' }}
-                >
-                  <Table2 size={12} /> Table
-                </button>
-                <button
-                  onClick={() => setViewMode('raw')}
-                  className="flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium whitespace-nowrap transition"
-                  style={viewMode === 'raw' ? { backgroundColor: 'var(--accent-soft)', color: 'var(--accent)' } : { color: 'var(--text-muted)' }}
-                >
-                  <Code2 size={12} /> {format.toUpperCase()}
-                </button>
-              </div>
-            )}
-          </div>
+        <header className="glass-panel rounded-2xl h-12 shrink-0 px-4 flex items-center justify-between gap-2">
+          <h2 className="text-sm font-semibold tracking-tight whitespace-nowrap truncate" style={{ color: 'var(--text-primary)' }}>
+            Data Generator
+          </h2>
 
           <div className="flex items-center gap-0.5 shrink-0">
             <button
@@ -259,40 +236,69 @@ const DataGenerator = ({ theme = 'dark' }) => {
                 )}
               </p>
             </div>
-          ) : viewMode === 'table' && tableHeaders.length > 0 ? (
-            <div className="spatial-enter glass-panel rounded-2xl overflow-hidden">
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="border-b" style={{ backgroundColor: 'var(--bg-hover)', borderColor: 'var(--border-glass)' }}>
-                    <tr>
-                      {tableHeaders.map((h) => (
-                        <th key={h} className="px-4 py-2.5 font-semibold font-mono" style={{ color: 'var(--accent)' }}>
-                          {h}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y" style={{ borderColor: 'var(--border-glass)' }}>
-                    {rows.map((row, i) => (
-                      <tr key={i} className="transition-colors hover:bg-white/[0.03]">
-                        {tableHeaders.map((h) => (
-                          <td key={h} className="px-4 py-2.5 whitespace-nowrap font-mono text-[12px]" style={{ color: 'var(--text-primary)' }}>
-                            {typeof row[h] === 'object' ? JSON.stringify(row[h]) : String(row[h] ?? '')}
-                          </td>
-                        ))}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
           ) : (
-            <pre
-              className="spatial-enter glass-panel rounded-2xl p-4 text-xs font-mono whitespace-pre-wrap break-words overflow-x-auto leading-relaxed"
-              style={{ color: 'var(--text-primary)' }}
-            >
-              {formattedRaw}
-            </pre>
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-medium" style={{ color: 'var(--text-muted)' }}>
+                  {rows.length} {rows.length === 1 ? 'record' : 'records'}
+                </span>
+                <div
+                  className="flex items-center rounded-lg border p-0.5"
+                  style={{ borderColor: 'var(--border-glass)', backgroundColor: 'var(--bg-input)' }}
+                >
+                  <button
+                    onClick={() => setViewMode('table')}
+                    className="flex items-center gap-1 rounded-md px-2.5 py-0.5 text-[11px] font-medium whitespace-nowrap transition"
+                    style={viewMode === 'table' ? { backgroundColor: 'var(--accent-soft)', color: 'var(--accent)' } : { color: 'var(--text-muted)' }}
+                  >
+                    <Table2 size={12} /> Table
+                  </button>
+                  <button
+                    onClick={() => setViewMode('raw')}
+                    className="flex items-center gap-1 rounded-md px-2.5 py-0.5 text-[11px] font-medium whitespace-nowrap transition"
+                    style={viewMode === 'raw' ? { backgroundColor: 'var(--accent-soft)', color: 'var(--accent)' } : { color: 'var(--text-muted)' }}
+                  >
+                    <Code2 size={12} /> {format.toUpperCase()}
+                  </button>
+                </div>
+              </div>
+
+              {viewMode === 'table' && tableHeaders.length > 0 ? (
+                <div className="spatial-enter glass-panel rounded-2xl overflow-hidden">
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-xs">
+                      <thead className="border-b" style={{ backgroundColor: 'var(--bg-hover)', borderColor: 'var(--border-glass)' }}>
+                        <tr>
+                          {tableHeaders.map((h) => (
+                            <th key={h} className="px-4 py-2.5 font-semibold font-mono" style={{ color: 'var(--accent)' }}>
+                              {h}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y" style={{ borderColor: 'var(--border-glass)' }}>
+                        {rows.map((row, i) => (
+                          <tr key={i} className="transition-colors hover:bg-white/[0.03]">
+                            {tableHeaders.map((h) => (
+                              <td key={h} className="px-4 py-2.5 whitespace-nowrap font-mono text-[12px]" style={{ color: 'var(--text-primary)' }}>
+                                {typeof row[h] === 'object' ? JSON.stringify(row[h]) : String(row[h] ?? '')}
+                              </td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              ) : (
+                <pre
+                  className="spatial-enter glass-panel rounded-2xl p-4 text-xs font-mono whitespace-pre-wrap break-words overflow-x-auto leading-relaxed"
+                  style={{ color: 'var(--text-primary)' }}
+                >
+                  {formattedRaw}
+                </pre>
+              )}
+            </div>
           )}
         </div>
 

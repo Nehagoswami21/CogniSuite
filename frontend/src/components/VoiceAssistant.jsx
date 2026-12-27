@@ -125,6 +125,7 @@ const VoiceAssistant = () => {
           <button
             onClick={isRecording ? stopRecording : startRecording}
             disabled={loading}
+            aria-label={isRecording ? 'Stop voice recording' : 'Start voice recording'}
             className="btn-shimmer relative z-10 flex h-28 w-28 items-center justify-center rounded-full text-white transition-transform hover:scale-105 disabled:opacity-50"
             style={{
               background: isRecording ? 'linear-gradient(135deg, #ef4444, #f97316)' : 'var(--run-gradient)',

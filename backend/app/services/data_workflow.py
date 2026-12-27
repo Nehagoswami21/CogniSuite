@@ -13,10 +13,13 @@ class DataWorkflowService:
             
             # Try to extract JSON from the response
             try:
-                if "```json" in data_text:
-                    json_start = data_text.find("```json") + 7
+                if "```" in data_text:
+                    start = data_text.find("```")
+                    newline = data_text.find("\n", start)
+                    json_start = (newline + 1) if newline != -1 else (start + 3)
                     json_end = data_text.find("```", json_start)
-                    data_text = data_text[json_start:json_end].strip()
+                    if json_end != -1:
+                        data_text = data_text[json_start:json_end].strip()
                 
                 data = json.loads(data_text)
                 if not isinstance(data, list):

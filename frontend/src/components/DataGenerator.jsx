@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import axios from 'axios';
 import {
   Copy,
@@ -57,6 +57,14 @@ const DataGenerator = ({ theme = 'dark' }) => {
   const [showSettings, setShowSettings] = useState(true);
   const [showSchema, setShowSchema] = useState(false);
   const [columns, setColumns] = useState([{ name: '', type: 'string' }]);
+  const textareaRef = useRef(null);
+
+  useEffect(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${Math.min(el.scrollHeight, 140)}px`;
+  }, [description]);
 
   const buildPrompt = () => {
     const parts = [description.trim()];
@@ -141,26 +149,26 @@ const DataGenerator = ({ theme = 'dark' }) => {
       {/* Center Main Workspace */}
       <div className="flex-1 flex flex-col min-w-0 h-full gap-2.5">
         {/* Floating Glass Top Header */}
-        <header className="glass-panel rounded-2xl h-12 shrink-0 px-4 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <h2 className="text-sm font-semibold tracking-tight" style={{ color: 'var(--text-primary)' }}>
+        <header className="glass-panel rounded-2xl h-12 shrink-0 px-3.5 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <h2 className="text-sm font-semibold tracking-tight whitespace-nowrap" style={{ color: 'var(--text-primary)' }}>
               Data Generator
             </h2>
             {generatedData && (
               <div
-                className="flex items-center rounded-lg border p-0.5"
+                className="flex items-center shrink-0 rounded-lg border p-0.5"
                 style={{ borderColor: 'var(--border-glass)', backgroundColor: 'var(--bg-input)' }}
               >
                 <button
                   onClick={() => setViewMode('table')}
-                  className="flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium transition"
+                  className="flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium whitespace-nowrap transition"
                   style={viewMode === 'table' ? { backgroundColor: 'var(--accent-soft)', color: 'var(--accent)' } : { color: 'var(--text-muted)' }}
                 >
                   <Table2 size={12} /> Table
                 </button>
                 <button
                   onClick={() => setViewMode('raw')}
-                  className="flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium transition"
+                  className="flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium whitespace-nowrap transition"
                   style={viewMode === 'raw' ? { backgroundColor: 'var(--accent-soft)', color: 'var(--accent)' } : { color: 'var(--text-muted)' }}
                 >
                   <Code2 size={12} /> {format.toUpperCase()}
@@ -169,7 +177,7 @@ const DataGenerator = ({ theme = 'dark' }) => {
             )}
           </div>
 
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-0.5 shrink-0">
             <button
               onClick={handleCopy}
               disabled={!generatedData}
@@ -280,7 +288,7 @@ const DataGenerator = ({ theme = 'dark' }) => {
             </div>
           ) : (
             <pre
-              className="spatial-enter glass-panel rounded-2xl p-4 text-xs font-mono overflow-x-auto leading-relaxed"
+              className="spatial-enter glass-panel rounded-2xl p-4 text-xs font-mono whitespace-pre-wrap break-words overflow-x-auto leading-relaxed"
               style={{ color: 'var(--text-primary)' }}
             >
               {formattedRaw}
@@ -313,6 +321,7 @@ const DataGenerator = ({ theme = 'dark' }) => {
 
           <div className="glass-composer flex items-end gap-3 rounded-2xl px-4 py-3">
             <textarea
+              ref={textareaRef}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               onKeyDown={(e) => {
@@ -323,7 +332,7 @@ const DataGenerator = ({ theme = 'dark' }) => {
               }}
               placeholder="Describe the dataset you want to generate..."
               rows={2}
-              className="flex-1 resize-none bg-transparent text-sm outline-none"
+              className="flex-1 resize-none bg-transparent text-sm outline-none max-h-36 overflow-y-auto"
               style={{ color: 'var(--text-primary)' }}
             />
             <button
@@ -350,7 +359,7 @@ const DataGenerator = ({ theme = 'dark' }) => {
           <div className="p-4 space-y-5 text-xs">
             {/* Model Chip */}
             <div>
-              <label className="block font-medium mb-1.5" style={{ color: 'var(--text-muted)' }}>Model</label>
+              <label className="block font-medium mb-1.5" style={{ color: 'var(--text-secondary)' }}>Model</label>
               <div
                 className="rounded-xl border px-3 py-2 font-medium flex items-center justify-between"
                 style={{ backgroundColor: 'var(--bg-input)', borderColor: 'var(--border-glass)', color: 'var(--text-primary)' }}
@@ -365,7 +374,7 @@ const DataGenerator = ({ theme = 'dark' }) => {
             {/* Record Count Slider + Numeric Input */}
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="font-medium" style={{ color: 'var(--text-muted)' }}>Record Count</label>
+                <label className="font-medium" style={{ color: 'var(--text-secondary)' }}>Record Count</label>
                 <input
                   type="number"
                   value={recordCount}
@@ -382,14 +391,13 @@ const DataGenerator = ({ theme = 'dark' }) => {
                 max="100"
                 value={recordCount}
                 onChange={(e) => setRecordCount(parseInt(e.target.value))}
-                className="w-full cursor-pointer"
-                style={{ accentColor: 'var(--accent-solid)' }}
+                className="studio-slider w-full cursor-pointer"
               />
             </div>
 
             {/* Output Format Segmented Control */}
             <div>
-              <label className="block font-medium mb-1.5" style={{ color: 'var(--text-muted)' }}>Output Format</label>
+              <label className="block font-medium mb-1.5" style={{ color: 'var(--text-secondary)' }}>Output Format</label>
               <div className="grid grid-cols-3 rounded-xl border p-0.5" style={{ backgroundColor: 'var(--bg-input)', borderColor: 'var(--border-glass)' }}>
                 {FORMATS.map((f) => (
                   <button

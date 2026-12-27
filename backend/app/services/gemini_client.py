@@ -47,7 +47,7 @@ class GeminiClient:
         3. Use realistic sample data
         4. No explanations, just the JSON array
         
-        Example format: [{"field1": "value1", "field2": "value2"}, ...]
+        Example format: [{{"field1": "value1", "field2": "value2"}}, ...]
         """
         response = await self.generate_text(prompt)
         return {"data": response}

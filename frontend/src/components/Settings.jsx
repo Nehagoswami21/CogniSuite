@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Server, Palette, Sliders, Check, Sun, Moon, Flower2 } from 'lucide-react';
+import { Server, Palette, Sliders, Check, Sun, Moon } from 'lucide-react';
 
 const Settings = ({ theme = 'dark', setTheme }) => {
   const [settings, setSettings] = useState(() => {
@@ -66,18 +66,18 @@ const Settings = ({ theme = 'dark', setTheme }) => {
             Appearance
           </h3>
         </div>
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-2 gap-3">
           <button
             type="button"
             onClick={() => setTheme && setTheme('dark')}
             className="flex items-center justify-center gap-2 rounded-xl border py-3 text-xs font-semibold transition"
             style={
-              theme === 'dark'
+              theme !== 'frost'
                 ? { background: 'var(--active-gradient)', borderColor: 'var(--active-border)', color: 'var(--active-text)' }
                 : { backgroundColor: 'var(--bg-input)', borderColor: 'var(--border-glass)', color: 'var(--text-secondary)' }
             }
           >
-            <Moon size={14} /> Obsidian
+            <Moon size={14} /> Dark Obsidian
           </button>
           <button
             type="button"
@@ -89,19 +89,7 @@ const Settings = ({ theme = 'dark', setTheme }) => {
                 : { backgroundColor: 'var(--bg-input)', borderColor: 'var(--border-glass)', color: 'var(--text-secondary)' }
             }
           >
-            <Sun size={14} /> Frost
-          </button>
-          <button
-            type="button"
-            onClick={() => setTheme && setTheme('sakura')}
-            className="flex items-center justify-center gap-2 rounded-xl border py-3 text-xs font-semibold transition"
-            style={
-              theme === 'sakura'
-                ? { background: 'var(--active-gradient)', borderColor: 'var(--active-border)', color: 'var(--active-text)' }
-                : { backgroundColor: 'var(--bg-input)', borderColor: 'var(--border-glass)', color: 'var(--text-secondary)' }
-            }
-          >
-            <Flower2 size={14} /> Sakura
+            <Sun size={14} /> Frost Crystal
           </button>
         </div>
       </div>

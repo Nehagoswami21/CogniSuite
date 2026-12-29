@@ -23,10 +23,9 @@ def test_root():
 
 def test_generate_data(monkeypatch):
     async def mock_generate_data_schema(description: str, record_count: int = 5):
-        return {
-            "schema": {"id": "int", "name": "str"},
-            "data": [{"id": i, "name": f"User {i}"} for i in range(record_count)],
-        }
+        import json
+        rows = [{"id": i, "name": f"User {i}"} for i in range(record_count)]
+        return {"data": json.dumps(rows)}
 
     monkeypatch.setattr(gemini_client, "generate_data_schema", mock_generate_data_schema)
 

@@ -18,6 +18,7 @@ const HoloCore3D = ({ loading = false, theme = 'dark' }) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
+    if (!ctx) return;
     let rafId;
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2);

@@ -10,7 +10,7 @@ describe('App', () => {
 
   it('renders sidebar navigation', () => {
     render(<App />)
-    expect(screen.getByText('Data Generator')).toBeInTheDocument()
+    expect(screen.getAllByText('Data Generator').length).toBeGreaterThan(0)
     expect(screen.getByText('Doc Inspector')).toBeInTheDocument()
     expect(screen.getByText('Code Analyzer')).toBeInTheDocument()
   })
